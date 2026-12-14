@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { updatePasswordAction } from "@/app/auth/reset-actions";
+export default function ResetPasswordPage(){return <main className="auth-shell"><section className="auth-card"><Link className="auth-brand" href="/">ANAIRA <b>HOMES</b></Link><span className="auth-kicker">NEW PASSWORD</span><h1>Choose a new password.</h1><form action={updatePasswordAction} className="auth-form"><label>New password<input type="password" name="password" minLength={10} required autoComplete="new-password"/></label><button type="submit">Update password <span>→</span></button></form></section></main>}
