@@ -99,10 +99,10 @@ export default async function HomeExperience() {
         <div className={styles.scene} aria-label="Layered three-dimensional illustration of a Himalayan home">
           <div className={styles.sceneHalo}/>
           <div className={styles.sceneTag}><span>THE HIMALAYAN COLLECTION</span><b>Live closer to what matters.</b></div>
-          <div className={styles.orbit orbitOne}/><div className={styles.orbit orbitTwo}/>
+          <div className={`${styles.orbit} ${styles.orbitOne}`}/><div className={`${styles.orbit} ${styles.orbitTwo}`}/>
           <div className={styles.moon}/>
-          <div className={styles.peak peakFar}/><div className={styles.peak peakMid}/><div className={styles.peak peakNear}/>
-          <div className={styles.pine pineA}/><div className={styles.pine pineB}/><div className={styles.pine pineC}/>
+          <div className={`${styles.peak} ${styles.peakFar}`}/><div className={`${styles.peak} ${styles.peakMid}`}/><div className={`${styles.peak} ${styles.peakNear}`}/>
+          <div className={`${styles.pine} ${styles.pineA}`}/><div className={`${styles.pine} ${styles.pineB}`}/><div className={`${styles.pine} ${styles.pineC}`}/>
           <div className={styles.houseShadow}/>
           <div className={styles.house}><div className={styles.houseRoof}><span/></div><div className={styles.houseUpper}><i/><i/><i/></div><div className={styles.houseLower}><i/><i/><b/></div><div className={styles.houseDeck}/></div>
           <div className={styles.sceneGround}/>
