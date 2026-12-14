@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { signUpAction } from "@/app/auth/actions";
+export default async function SignupPage({searchParams}:{searchParams:Promise<{error?:string}>}) {
+ const params=await searchParams;
+ return <main className="auth-shell"><section className="auth-card"><Link className="auth-brand" href="/">ANAIRA <b>HOMES</b></Link><span className="auth-kicker">CREATE YOUR ACCOUNT</span><h1>Make room for what matters.</h1><p>Create your customer account to save homes and contact property owners.</p>{params.error&&<div className="auth-alert">Please enter your name, a valid email and a password with at least 10 characters.</div>}<form action={signUpAction} className="auth-form"><label>Full name<input name="full_name" required autoComplete="name" placeholder="Your full name"/></label><label>Email address<input name="email" type="email" required autoComplete="email" placeholder="you@example.com"/></label><label>Password<input name="password" type="password" required minLength={10} autoComplete="new-password" placeholder="At least 10 characters"/></label><button type="submit">Create customer account <span>→</span></button></form><div className="auth-links"><span>Already registered? <Link href="/login">Sign in</Link></span></div><Link className="auth-back" href="/">← Back to homepage</Link></section></main>;
+}
