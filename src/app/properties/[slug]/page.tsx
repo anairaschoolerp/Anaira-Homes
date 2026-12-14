@@ -39,7 +39,8 @@ export default async function PropertyDetailPage({ params }: Props) {
     .eq("verification_status", "verified")
     .eq("availability_status", "available")
     .maybeSingle();
-  const property = propertyData as unknown as PropertyDetail | null;\n  if (!property) notFound();
+  const property = propertyData as unknown as PropertyDetail | null;
+  if (!property) notFound();
   const media = [...(property.property_media ?? [])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order);
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const money = (value: number | string) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value));
