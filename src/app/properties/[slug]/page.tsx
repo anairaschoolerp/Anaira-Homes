@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createPropertyEnquiryAction } from "@/app/auth/actions";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -43,6 +44,8 @@ export default async function PropertyDetailPage({ params }: Props) {
   if (!property) notFound();
   const media = [...(property.property_media ?? [])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order);
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const { data: authData } = await supabase.auth.getClaims();
+  const signedIn = Boolean(authData?.claims);
   const money = (value: number | string) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value));
   return <main className="property-detail-page">
     <header className="site-header"><a className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></a><Link className="owner-link" href="/search">← Browse homes</Link></header>
@@ -53,7 +56,7 @@ export default async function PropertyDetailPage({ params }: Props) {
         <div className="detail-facts">{property.bedrooms !== null && <span><b>{property.bedrooms}</b> Bedrooms</span>}{property.bathrooms !== null && <span><b>{property.bathrooms}</b> Bathrooms</span>}{property.furnishing_status && <span><b>{property.furnishing_status.replace("_"," ")}</b> Furnishing</span>}</div>
         {Array.isArray(property.amenities) && property.amenities.length > 0 && <section className="detail-amenities"><h2>What this place offers</h2><ul>{property.amenities.map((amenity) => <li key={amenity}>{amenity.replace(/_/g, " ")}</li>)}</ul></section>}
         {property.address_text && <p className="detail-address">{property.address_text}</p>}
-      </article><aside className="detail-price"><small>MONTHLY RENT</small><strong>{money(property.rent_amount)} <em>/ {property.rent_period}</em></strong><p>Security deposit: {money(property.security_deposit)}</p><p>Availability: {property.available_from || "Contact owner"}</p><a href={`mailto:homes@anaira.in?subject=${encodeURIComponent("Enquiry: "+property.title)}&body=${encodeURIComponent("I am interested in "+property.title+" ("+property.slug+"). Please share more details.")}`}>Enquire about this home ↗</a><small>Enquiry contact is being prepared. Please do not send payment before verifying the property.</small></aside></div>
+      </article><aside className="detail-price"><small>MONTHLY RENT</small><strong>{money(property.rent_amount)} <em>/ {property.rent_period}</em></strong><p>Security deposit: {money(property.security_deposit)}</p><p>Availability: {property.available_from || "Contact owner"}</p>{signedIn ? <form action={createPropertyEnquiryAction} className="property-enquiry-form"><input type="hidden" name="property_id" value={property.id}/><input type="hidden" name="slug" value={property.slug}/><label>Your phone (optional)<input name="customer_phone" type="tel" placeholder="Mobile number"/></label><label>Your message<textarea name="message" rows={4} minLength={10} required defaultValue={`I am interested in ${property.title}. Please share more details and arrange a visit if possible.`}/></label><button type="submit">Send property enquiry ↗</button></form> : <Link className="detail-enquire-link" href={`/login?next=${encodeURIComponent(`/properties/${property.slug}`)}`}>Sign in to enquire ↗</Link>}<small>Never pay a deposit before verifying the property and owner.</small></aside></div>
     </div>
     <footer className="footer"><span>© {new Date().getFullYear()} ANAIRA HOMES</span><span>Built for better living.</span></footer>
   </main>;
