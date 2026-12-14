@@ -80,7 +80,7 @@ export default async function HomeExperience() {
           <span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span>
         </a>
         <nav className={styles.nav} aria-label="Main navigation">
-          <a href="#discover">Discover</a><a href="#places">Locations</a><a href="#owners">For owners</a><a href="/search">Find a home</a>{signedIn ? <a href="/account">My account</a> : <><a href="/login">Sign in</a><a href="/signup">Sign up</a></>}
+          <a href="#discover">Discover</a><a href="#places">Locations</a><a href="#owners">For owners</a><a href="/search">Find a home</a>{signedIn ? <a className={styles.navSignUp} href="/account">My account</a> : <><a className={styles.navSignIn} href="/login">Sign in</a><a className={styles.navSignUp} href="/signup">Sign up</a></>}
         </nav>
         <a className={styles.headerCta} href={signedIn ? "/owner" : "/signup?mode=owner"}>List your property <span>↗</span></a>
       </header>
