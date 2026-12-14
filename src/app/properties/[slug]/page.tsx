@@ -3,18 +3,43 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 type Props = { params: Promise<{ slug: string }> };
+
+type PropertyDetail = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  property_type: string;
+  address_text: string | null;
+  rent_amount: number | string;
+  rent_period: string;
+  security_deposit: number | string;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  furnishing_status: string | null;
+  amenities: string[] | null;
+  available_from: string | null;
+  locations: { name: string } | null;
+  property_categories: { name: string } | null;
+  property_media: {
+    storage_path: string;
+    alt_text: string | null;
+    is_cover: boolean;
+    sort_order: number;
+  }[] | null;
+};
 export default async function PropertyDetailPage({ params }: Props) {
   const { slug } = await params;
   const supabase = await createClient();
   if (!supabase) notFound();
-  const { data: property } = await supabase.from("properties")
+  const { data: propertyData } = await supabase.from("properties")
     .select("id,title,slug,description,property_type,address_text,rent_amount,rent_period,security_deposit,bedrooms,bathrooms,furnishing_status,amenities,available_from,locations(name),property_categories(name),property_media(storage_path,alt_text,is_cover,sort_order)")
     .eq("slug", slug)
     .eq("listing_status", "published")
     .eq("verification_status", "verified")
     .eq("availability_status", "available")
     .maybeSingle();
-  if (!property) notFound();
+  const property = propertyData as unknown as PropertyDetail | null;\n  if (!property) notFound();
   const media = [...(property.property_media ?? [])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order);
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const money = (value: number | string) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value));
