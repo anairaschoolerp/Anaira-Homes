@@ -69,6 +69,9 @@ function PropertyCard({ property }: { property: Property }) {
 
 export default async function HomeExperience() {
   const featured = await getFeaturedProperties();
+  const authClient = await createClient();
+  const { data: authData } = authClient ? await authClient.auth.getClaims() : { data: null };
+  const signedIn = Boolean(authData?.claims);
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -77,9 +80,9 @@ export default async function HomeExperience() {
           <span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span>
         </a>
         <nav className={styles.nav} aria-label="Main navigation">
-          <a href="#discover">Discover</a><a href="#places">Locations</a><a href="#owners">For owners</a><a href="/login">Sign in</a>
+          <a href="#discover">Discover</a><a href="#places">Locations</a><a href="#owners">For owners</a><a href="/search">Find a home</a>{signedIn ? <a href="/account">My account</a> : <><a href="/login">Sign in</a><a href="/signup">Sign up</a></>}
         </nav>
-        <a className={styles.headerCta} href="#owners">List your property <span>↗</span></a>
+        <a className={styles.headerCta} href={signedIn ? "/owner" : "/signup?mode=owner"}>List your property <span>↗</span></a>
       </header>
 
       <section className={styles.hero}>
@@ -135,7 +138,7 @@ export default async function HomeExperience() {
       </section>
 
       <section className={styles.ownerSection} id="owners">
-        <div className={styles.ownerCard}><div className={styles.eyebrow}>FOR PROPERTY OWNERS & DEALERS <i/></div><h2>Put your property<br/>in the <em>right hands.</em></h2><p>Bring your property online, manage enquiries and keep your availability up to date — all in one place.</p><a href="mailto:homes@anaira.in?subject=ANAIRA%20HOMES%20Property%20Listing">List your property <span>↗</span></a></div>
+        <div className={styles.ownerCard}><div className={styles.eyebrow}>FOR PROPERTY OWNERS & DEALERS <i/></div><h2>Put your property<br/>in the <em>right hands.</em></h2><p>Bring your property online, manage enquiries and keep your availability up to date — all in one place.</p><a href="/owner">Create your owner account <span>↗</span></a></div>
         <div className={styles.ownerAside}><span>A / H</span><p>Better connections begin with a place to call home.</p><small>ANAIRA HOMES · BUILT FOR BETTER LIVING</small></div>
       </section>
 
