@@ -1,44 +1,11 @@
 "use server";
-
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-
-function safeNext(value: FormDataEntryValue | null, fallback: string) {
-  const path = typeof value === "string" ? value : "";
-  return path.startsWith("/") && !path.startsWith("//") ? path : fallback;
-}
-
-export async function signInAction(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  const next = safeNext(formData.get("next"), "/account");
-  if (!email || !password) redirect(next === "/admin" ? "/admin/login?error=missing" : "/login?error=missing");
-  const supabase = await createClient();
-  if (!supabase) redirect(next === "/admin" ? "/admin/login?error=config" : "/login?error=config");
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect(next === "/admin" ? "/admin/login?error=invalid" : "/login?error=invalid");
-  redirect(next);
-}
-
-export async function signUpAction(formData: FormData) {
-  const fullName = String(formData.get("full_name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  if (!fullName || !email || password.length < 10) redirect("/signup?error=invalid");
-  const supabase = await createClient();
-  if (!supabase) redirect("/signup?error=config");
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name: fullName }, emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://anaira-homes-manali.vercel.app"}/auth/callback?next=/account` },
-  });
-  if (error) redirect("/signup?error=failed");
-  if (data.session) redirect("/account");
-  redirect("/login?message=confirm");
-}
-
-export async function signOutAction() {
-  const supabase = await createClient();
-  if (supabase) await supabase.auth.signOut();
-  redirect("/");
-}
+function safeNext(value:FormDataEntryValue|null,fallback:string){const p=typeof value==="string"?value:"";return p.startsWith("/")&&!p.startsWith("//")?p:fallback;}
+export async function signInAction(fd:FormData){const email=String(fd.get("email")??"").trim().toLowerCase();const password=String(fd.get("password")??"");const next=safeNext(fd.get("next"),"/account");if(!email||!password)redirect(next.startsWith("/admin")?"/admin/login?error=missing":"/login?error=missing");const s=await createClient();if(!s)redirect("/login?error=config");const {error}=await s.auth.signInWithPassword({email,password});if(error)redirect(next.startsWith("/admin")?"/admin/login?error=invalid":"/login?error=invalid");redirect(next);}
+export async function signUpAction(fd:FormData){const name=String(fd.get("full_name")??"").trim();const email=String(fd.get("email")??"").trim().toLowerCase();const password=String(fd.get("password")??"");const next=safeNext(fd.get("next"),"/account");if(name.length<2||!email||password.length<10)redirect("/signup?error=invalid");const s=await createClient();if(!s)redirect("/signup?error=config");const base=process.env.NEXT_PUBLIC_SITE_URL??"http://localhost:3000";const {data,error}=await s.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:new URL("/auth/callback?next="+encodeURIComponent(next),base).toString()}});if(error)redirect("/signup?error=failed");if(data.session)redirect(next);redirect("/login?message=confirm");}
+export async function signOutAction(){const s=await createClient();if(s)await s.auth.signOut();redirect("/");}
+export async function requestPasswordResetAction(fd:FormData){const email=String(fd.get("email")??"").trim().toLowerCase();if(!email)redirect("/forgot-password?error=missing");const s=await createClient();if(!s)redirect("/forgot-password?error=config");const base=process.env.NEXT_PUBLIC_SITE_URL??"http://localhost:3000";const {error}=await s.auth.resetPasswordForEmail(email,{redirectTo:new URL("/auth/callback?next=/reset-password",base).toString()});if(error)redirect("/forgot-password?error=failed");redirect("/forgot-password?sent=1");}
+export async function updatePasswordAction(fd:FormData){const password=String(fd.get("password")??"");const confirm=String(fd.get("confirm_password")??"");if(password.length<10||password!==confirm)redirect("/reset-password?error=invalid");const s=await createClient();if(!s)redirect("/login?error=config");const {data}=await s.auth.getClaims();if(!data?.claims)redirect("/login?error=callback");const {error}=await s.auth.updateUser({password});if(error)redirect("/reset-password?error=failed");redirect("/account?password=updated");}
+export async function createPropertyEnquiryAction(fd:FormData){const s=await createClient();if(!s)redirect("/login?error=config");const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/login?next="+encodeURIComponent("/properties/"+String(fd.get("slug")??"")));const userId=String(c.claims.sub);const propertyId=String(fd.get("property_id")??"");const slug=String(fd.get("slug")??"");const message=String(fd.get("message")??"").trim();const phone=String(fd.get("customer_phone")??"").trim();const {data:profile}=await s.from("profiles").select("full_name,phone").eq("id",userId).maybeSingle();const name=String(profile?.full_name??c.claims.email??"Customer");if(message.length<10||message.length>3000)redirect("/properties/"+slug+"?error=enquiry");const {error}=await s.from("property_enquiries").insert({property_id:propertyId,customer_user_id:userId,customer_name:name,customer_phone:phone||profile?.phone||null,customer_email:String(c.claims.email??""),message,status:"new"});if(error)redirect("/properties/"+slug+"?error=enquiry");revalidatePath("/account");redirect("/account?enquiry=sent");}
