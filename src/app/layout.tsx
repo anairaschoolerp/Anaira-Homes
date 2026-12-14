@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./auth-premium.css";
 
 export const metadata: Metadata = {
   title: {
