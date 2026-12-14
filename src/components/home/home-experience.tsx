@@ -77,7 +77,7 @@ export default async function HomeExperience() {
           <span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span>
         </a>
         <nav className={styles.nav} aria-label="Main navigation">
-          <a href="#discover">Discover</a><a href="#places">Locations</a><a href="#owners">For owners</a>
+          <a href="#discover">Discover</a><a href="#places">Locations</a><a href="#owners">For owners</a><a href="/login">Sign in</a>
         </nav>
         <a className={styles.headerCta} href="#owners">List your property <span>↗</span></a>
       </header>
@@ -139,7 +139,7 @@ export default async function HomeExperience() {
         <div className={styles.ownerAside}><span>A / H</span><p>Better connections begin with a place to call home.</p><small>ANAIRA HOMES · BUILT FOR BETTER LIVING</small></div>
       </section>
 
-      <footer className={styles.footer}><a className={styles.brand} href="/"><span className={styles.brandMark}>A</span><span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></a><span>© {new Date().getFullYear()} Anaira Graphics & Digital Solution</span><span>Built for better living.</span></footer>
+      <footer className={styles.footer}><a href="/admin/login">Admin portal ↗</a><a className={styles.brand} href="/"><span className={styles.brandMark}>A</span><span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></a><span>© {new Date().getFullYear()} Anaira Graphics & Digital Solution</span><span>Built for better living.</span></footer>
     </main>
   );
 }
