@@ -12,11 +12,11 @@ export async function signInAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const next = safeNext(formData.get("next"), "/account");
-  if (!email || !password) redirect("/login?error=missing");
+  if (!email || !password) redirect(next === "/admin" ? "/admin/login?error=missing" : "/login?error=missing");
   const supabase = await createClient();
-  if (!supabase) redirect("/login?error=config");
+  if (!supabase) redirect(next === "/admin" ? "/admin/login?error=config" : "/login?error=config");
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/login?error=invalid");
+  if (error) redirect(next === "/admin" ? "/admin/login?error=invalid" : "/login?error=invalid");
   redirect(next);
 }
 
