@@ -21,7 +21,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const type = params.type || "any";
   const supabase = await createClient();
   let query = supabase?.from("properties")
-    .select("id,title,slug,description,property_type,rent_amount,rent_period,bedrooms,bathrooms,locations(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)")
+    .select("id,title,slug,description,property_type,rent_amount,rent_period,bedrooms,bathrooms,locations!inner(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)")
     .eq("listing_status", "published")
     .eq("verification_status", "verified")
     .eq("availability_status", "available")
