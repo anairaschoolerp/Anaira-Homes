@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Discover rooms, flats, houses and shared stays across Kullu–Manali. Explore verified property information and connect with owners.",
   applicationName: "ANAIRA HOMES",
-  metadataBase: new URL("https://anaira-homes.vercel.app"),
+  metadataBase: new URL("https://anaira-homes-manali.vercel.app"),
 };
 
 export const viewport: Viewport = {
