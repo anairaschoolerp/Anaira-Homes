@@ -1,16 +1,7 @@
 "use server";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-export async function resetPasswordAction(formData:FormData){const email=String(formData.get("email")??"").trim().toLowerCase();const supabase=await createClient();if(!supabase||!email)redirect("/forgot-password?error=1");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${process.env.NEXT_PUBLIC_SITE_URL ?? "https://anaira-homes-manali.vercel.app"}/auth/callback?next=/reset-password`});redirect(error?"/forgot-password?error=1":"/forgot-password?sent=1");}
-
-export async function updatePasswordAction(formData:FormData){
- const password=String(formData.get("password")??"");
- if(password.length<10) redirect("/reset-password?error=1");
- const supabase=await createClient();
- if(!supabase) redirect("/login?error=config");
- const {data}=await supabase.auth.getClaims();
- if(!data?.claims) redirect("/login");
- const {error}=await supabase.auth.updateUser({password});
- if(error) redirect("/reset-password?error=1");
- redirect("/login?message=password-updated");
-}
+import {redirect} from "next/navigation";
+import {headers} from "next/headers";
+import {createClient} from "@/lib/supabase/server";
+async function appBase(){if(process.env.NEXT_PUBLIC_SITE_URL)return process.env.NEXT_PUBLIC_SITE_URL;const h=await headers();const host=h.get("x-forwarded-host")??h.get("host");if(!host)throw new Error("Missing public site URL");const proto=h.get("x-forwarded-proto")??(host.startsWith("localhost")?"http":"https");return proto+"://"+host;}
+export async function resetPasswordAction(fd:FormData){const email=String(fd.get("email")??"").trim().toLowerCase();const s=await createClient();if(!s||!email)redirect("/forgot-password?error=1");const {error}=await s.auth.resetPasswordForEmail(email,{redirectTo:new URL("/auth/callback?next=/reset-password",await appBase()).toString()});redirect(error?"/forgot-password?error=1":"/forgot-password?sent=1");}
+export async function updatePasswordAction(fd:FormData){const password=String(fd.get("password")??"");const confirm=String(fd.get("confirm_password")??"");if(password.length<10||password!==confirm)redirect("/reset-password?error=1");const s=await createClient();if(!s)redirect("/login?error=config");const {data}=await s.auth.getClaims();if(!data?.claims)redirect("/login");const {error}=await s.auth.updateUser({password});if(error)redirect("/reset-password?error=1");redirect("/login?message=password-updated");}
