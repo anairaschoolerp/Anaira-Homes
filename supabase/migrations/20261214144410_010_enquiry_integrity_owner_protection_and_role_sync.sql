@@ -63,7 +63,3 @@ $$;
 revoke all on function private.sync_owner_business_role() from public,anon,authenticated;
 drop trigger if exists owner_business_role_sync on public.owner_businesses;
 create trigger owner_business_role_sync after insert on public.owner_businesses for each row execute function private.sync_owner_business_role();
-
-create index if not exists admin_audit_logs_actor_created_idx on public.admin_audit_logs(actor_user_id,created_at desc);
-drop index if exists public.property_enquiries_customer_created_idx;
-drop index if exists public.property_enquiries_property_created_idx;
