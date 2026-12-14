@@ -1,5 +1,5 @@
-"use client";
-
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import styles from "./home-experience.module.css";
 
 const categories = [
@@ -17,7 +17,58 @@ const places = [
   { name: "Kasol", note: "Riverside surroundings", number: "05" },
 ];
 
-export default function HomeExperience() {
+type Property = {
+  id: string; title: string; slug: string; property_type: string;
+  rent_amount: number | string; rent_period: string; bedrooms: number | null;
+  bathrooms: number | null; locations: { name: string; slug: string } | null;
+  property_categories: { name: string } | null;
+  property_media: { storage_path: string; is_cover: boolean; sort_order: number }[];
+};
+
+function money(value: number | string) {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value));
+}
+
+async function getFeaturedProperties(): Promise<Property[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("properties")
+    .select("id,title,slug,property_type,rent_amount,rent_period,bedrooms,bathrooms,locations(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)")
+    .eq("listing_status", "published")
+    .eq("verification_status", "verified")
+    .eq("availability_status", "available")
+    .order("is_featured", { ascending: false })
+    .order("published_at", { ascending: false })
+    .limit(6);
+  if (error || !data) return [];
+  return data as unknown as Property[];
+}
+
+function PropertyCard({ property }: { property: Property }) {
+  const media = [...(property.property_media ?? [])].sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order)[0];
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const imageUrl = media && supabaseUrl
+    ? `${supabaseUrl}/storage/v1/object/public/property-media/${media.storage_path.split("/").map(encodeURIComponent).join("/")}`
+    : null;
+  return (
+    <Link className={styles.listingCard} href={`/properties/${property.slug}`}>
+      <div className={styles.listingImage} style={imageUrl ? { backgroundImage: `linear-gradient(180deg,transparent 55%,#102b2390),url("${imageUrl}")` } : undefined}>
+        {!imageUrl && <span className={styles.imagePlaceholder}>ANAIRA HOMES</span>}
+        <span className={styles.listingType}>{property.property_categories?.name ?? property.property_type}</span>
+      </div>
+      <div className={styles.listingInfo}>
+        <span className={styles.listingLocation}>{property.locations?.name ?? "Kullu–Manali"}</span>
+        <h3>{property.title}</h3>
+        <div className={styles.listingMeta}>{property.bedrooms !== null ? <span>{property.bedrooms} bed</span> : null}{property.bathrooms !== null ? <span>{property.bathrooms} bath</span> : null}</div>
+        <div className={styles.listingPrice}>{money(property.rent_amount)} <small>/ {property.rent_period}</small><b>↗</b></div>
+      </div>
+    </Link>
+  );
+}
+
+export default async function HomeExperience() {
+  const featured = await getFeaturedProperties();
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -39,7 +90,7 @@ export default function HomeExperience() {
           <p className={styles.lead}>Rooms, apartments, homes and shared spaces — discover a place that fits the way you want to live.</p>
           <form className={styles.search} action="/search" method="get">
             <label><span>WHERE</span><input name="location" defaultValue="Kullu–Manali" aria-label="Location" placeholder="Choose a location"/></label>
-            <label><span>PROPERTY TYPE</span><select name="type" defaultValue="any" aria-label="Property type"><option value="any">All property types</option><option value="room">Rooms</option><option value="flat">Flats & apartments</option><option value="house">Houses & cottages</option><option value="pg">PG & shared living</option></select></label>
+            <label><span>PROPERTY TYPE</span><select name="type" defaultValue="any" aria-label="Property type"><option value="any">All property types</option><option value="room">Rooms</option><option value="flat">Flats & apartments</option><option value="house">Houses & cottages</option><option value="pg">PG & shared living</option><option value="sharing">Shared accommodation</option></select></label>
             <button type="submit">Explore homes <b>→</b></button>
           </form>
           <div className={styles.heroFoot}><span className={styles.liveDot}/> Launching in Kullu–Manali, Himachal Pradesh <span className={styles.footDivider}>/</span> Made for India</div>
@@ -53,12 +104,7 @@ export default function HomeExperience() {
           <div className={styles.peak peakFar}/><div className={styles.peak peakMid}/><div className={styles.peak peakNear}/>
           <div className={styles.pine pineA}/><div className={styles.pine pineB}/><div className={styles.pine pineC}/>
           <div className={styles.houseShadow}/>
-          <div className={styles.house}>
-            <div className={styles.houseRoof}><span/></div>
-            <div className={styles.houseUpper}><i/><i/><i/></div>
-            <div className={styles.houseLower}><i/><i/><b/></div>
-            <div className={styles.houseDeck}/>
-          </div>
+          <div className={styles.house}><div className={styles.houseRoof}><span/></div><div className={styles.houseUpper}><i/><i/><i/></div><div className={styles.houseLower}><i/><i/><b/></div><div className={styles.houseDeck}/></div>
           <div className={styles.sceneGround}/>
           <div className={styles.scenePill}><span>⌂</span><div><b>A place of your own</b><small>Explore homes in the valley</small></div><i>↗</i></div>
           <div className={styles.sceneCoordinates}>32°14'N&nbsp;&nbsp; 77°11'E <span>HIMACHAL · INDIA</span></div>
@@ -74,11 +120,12 @@ export default function HomeExperience() {
 
       <section className={styles.discover} id="discover">
         <div className={styles.sectionTop}><div><div className={styles.eyebrow}>FIND YOUR KIND OF SPACE <i/></div><h2>A home for every<br/><em>kind of living.</em></h2></div><p>Start with what you need. Explore different kinds of spaces and find the right fit for your next chapter.</p></div>
-        <div className={styles.categoryGrid}>
-          {categories.map((item) => <a className={styles.category} href={`/search?type=${item.type}`} key={item.id}>
-            <div className={styles.categoryTop}><span>{item.id} / 04</span><i>{item.symbol}</i></div><h3>{item.title}</h3><p>{item.copy}</p><span className={styles.categoryLink}>Explore spaces <b>↗</b></span>
-          </a>)}
-        </div>
+        <div className={styles.categoryGrid}>{categories.map((item) => <a className={styles.category} href={`/search?type=${item.type}`} key={item.id}><div className={styles.categoryTop}><span>{item.id} / 04</span><i>{item.symbol}</i></div><h3>{item.title}</h3><p>{item.copy}</p><span className={styles.categoryLink}>Explore spaces <b>↗</b></span></a>)}</div>
+      </section>
+
+      <section className={styles.featured} id="featured">
+        <div className={styles.sectionTop}><div><div className={styles.eyebrow}>HANDPICKED FOR YOUR NEXT MOVE <i/></div><h2>Places worth<br/><em>coming home to.</em></h2></div><p>Explore verified properties currently available in the valley.</p></div>
+        {featured.length ? <div className={styles.listingGrid}>{featured.map((property) => <PropertyCard key={property.id} property={property}/>)}</div> : <div className={styles.noListings}><span>⌂</span><div><b>New homes are on their way.</b><p>There are no verified properties published yet. Check back soon as local owners join ANAIRA HOMES.</p></div><Link href="/search">Explore property search ↗</Link></div>}
       </section>
 
       <section className={styles.locations} id="places">
