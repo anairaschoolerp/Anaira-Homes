@@ -1,4 +1,4 @@
--- Applied on ANAIRA HOMES project: 20261214120500
+-- Applied on ANAIRA HOMES project: 20261214113510
 create schema if not exists private;
 revoke all on schema private from public,anon,authenticated;
 create or replace function private.guard_property_moderation_fields()
