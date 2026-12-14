@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signOutAction } from "@/app/auth/actions";
+export const dynamic="force-dynamic";
+export default async function AccountPage(){const supabase=await createClient();if(!supabase)redirect("/login?error=config");const {data}=await supabase.auth.getClaims();if(!data?.claims)redirect("/login?next=/account");const email=String(data.claims.email??"");const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",String(data.claims.sub)).maybeSingle();return <main className="auth-shell"><section className="auth-card"><Link className="auth-brand" href="/">ANAIRA <b>HOMES</b></Link><span className="auth-kicker">YOUR ACCOUNT</span><h1>Welcome back.</h1><p>{email}</p><div className="auth-success">Account role: {role?.role ?? "customer"}</div><p>Your saved homes and enquiries will appear here as those features are enabled.</p>{role?.role==="super_admin"||role?.role==="admin"?<Link className="auth-primary-link" href="/admin">Open administration ↗</Link>:null}<form action={signOutAction}><button className="auth-secondary-button">Sign out</button></form><Link className="auth-back" href="/">← Homepage</Link></section></main>}
