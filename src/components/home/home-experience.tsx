@@ -75,10 +75,10 @@ export default async function HomeExperience() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <a className={styles.brand} href="/" aria-label="ANAIRA HOMES home">
+        <Link className={styles.brand} href="/" aria-label="ANAIRA HOMES home">
           <span className={styles.brandMark}>A</span>
           <span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span>
-        </a>
+        </Link>
         <nav className={styles.nav} aria-label="Main navigation">
           <a href="#discover">Discover</a><a href="#places">Locations</a><a href="#owners">For owners</a><a href="/search">Find a home</a>{signedIn ? <a className={styles.navSignUp} href="/account">My account</a> : <><a className={styles.navSignIn} href="/login">Sign in</a><a className={styles.navSignUp} href="/signup">Sign up</a></>}
         </nav>
@@ -110,7 +110,7 @@ export default async function HomeExperience() {
           <div className={styles.house}><div className={styles.houseRoof}><span/></div><div className={styles.houseUpper}><i/><i/><i/></div><div className={styles.houseLower}><i/><i/><b/></div><div className={styles.houseDeck}/></div>
           <div className={styles.sceneGround}/>
           <div className={styles.scenePill}><span>⌂</span><div><b>A place of your own</b><small>Explore homes in the valley</small></div><i>↗</i></div>
-          <div className={styles.sceneCoordinates}>32°14'N&nbsp;&nbsp; 77°11'E <span>HIMACHAL · INDIA</span></div>
+          <div className={styles.sceneCoordinates}>32°14&apos;N&nbsp;&nbsp; 77°11&apos;E <span>HIMACHAL · INDIA</span></div>
         </div>
         <div className={styles.heroIndex}>01 <span>/</span> 05</div>
       </section>
@@ -132,17 +132,17 @@ export default async function HomeExperience() {
       </section>
 
       <section className={styles.locations} id="places">
-        <div className={styles.locationIntro}><div className={styles.kicker}><i/> ROOTED IN HIMACHAL</div><h2>Find your corner<br/>of the <em>valley.</em></h2><p>Our first neighbourhoods are in Kullu–Manali. We are building a better way to discover homes, one local community at a time.</p><a href="/search">Explore all locations <span>↗</span></a></div>
+        <div className={styles.locationIntro}><div className={styles.kicker}><i/> ROOTED IN HIMACHAL</div><h2>Find your corner<br/>of the <em>valley.</em></h2><p>Our first neighbourhoods are in Kullu–Manali. We are building a better way to discover homes, one local community at a time.</p><Link href="/search">Explore all locations <span>↗</span></Link></div>
         <div className={styles.placeList}>{places.map((place) => <a href={`/search?location=${encodeURIComponent(place.name)}`} key={place.name}><span>{place.number}</span><div><b>{place.name}</b><small>{place.note}</small></div><i>↗</i></a>)}</div>
         <div className={styles.locationContour} aria-hidden="true"/>
       </section>
 
       <section className={styles.ownerSection} id="owners">
-        <div className={styles.ownerCard}><div className={styles.eyebrow}>FOR PROPERTY OWNERS & DEALERS <i/></div><h2>Put your property<br/>in the <em>right hands.</em></h2><p>Bring your property online, manage enquiries and keep your availability up to date — all in one place.</p><a href="/owner">Create your owner account <span>↗</span></a></div>
+        <div className={styles.ownerCard}><div className={styles.eyebrow}>FOR PROPERTY OWNERS & DEALERS <i/></div><h2>Put your property<br/>in the <em>right hands.</em></h2><p>Bring your property online, manage enquiries and keep your availability up to date — all in one place.</p><Link href="/owner">Create your owner account <span>↗</span></Link></div>
         <div className={styles.ownerAside}><span>A / H</span><p>Better connections begin with a place to call home.</p><small>ANAIRA HOMES · BUILT FOR BETTER LIVING</small></div>
       </section>
 
-      <footer className={styles.footer}><a href="/admin/login">Admin portal ↗</a><a className={styles.brand} href="/"><span className={styles.brandMark}>A</span><span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></a><span>© {new Date().getFullYear()} Anaira Graphics & Digital Solution</span><span>Built for better living.</span></footer>
+      <footer className={styles.footer}><Link href="/admin/login">Admin portal ↗</Link><Link className={styles.brand} href="/"><span className={styles.brandMark}>A</span><span className={styles.brandWords}>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><span>© {new Date().getFullYear()} Anaira Graphics & Digital Solution</span><span>Built for better living.</span></footer>
     </main>
   );
 }
