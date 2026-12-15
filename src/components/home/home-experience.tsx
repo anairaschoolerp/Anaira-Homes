@@ -21,7 +21,7 @@ const places = [
 type Property = {
   id: string; title: string; slug: string; property_type: string;
   rent_amount: number | string; rent_period: string; bedrooms: number | null;
-  bathrooms: number | null; is_featured?: boolean;
+  bathrooms: number | null; is_featured?: boolean; room_configuration?: string | null; bathroom_type?: string | null; kitchen_type?: string | null;
   locations: { name: string; slug: string } | null;
   property_categories: { name: string } | null;
   property_media: { storage_path: string; is_cover: boolean; sort_order: number }[];
@@ -36,7 +36,7 @@ async function getProperties(featuredOnly = false): Promise<Property[]> {
   if (!supabase) return [];
   let query = supabase
     .from("properties")
-    .select("id,title,slug,property_type,rent_amount,rent_period,bedrooms,bathrooms,is_featured,locations(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)")
+    .select("id,title,slug,property_type,rent_amount,rent_period,bedrooms,bathrooms,is_featured,room_configuration,bathroom_type,kitchen_type,locations(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)")
     .eq("listing_status", "published")
     .eq("verification_status", "verified")
     .eq("availability_status", "available");
@@ -62,7 +62,7 @@ function PropertyCard({ property }: { property: Property }) {
       <div className={styles.listingInfo}>
         <span className={styles.listingLocation}>{property.locations?.name ?? "Kullu–Manali"}</span>
         <h3>{property.title}</h3>
-        <div className={styles.listingMeta}>{property.bedrooms !== null ? <span>{property.bedrooms} bed</span> : null}{property.bathrooms !== null ? <span>{property.bathrooms} bath</span> : null}</div>
+        <div className={styles.listingMeta}>{property.room_configuration ? <span>{property.room_configuration.replaceAll("_"," ").toUpperCase()}</span> : property.bedrooms !== null ? <span>{property.bedrooms} bed</span> : null}{property.bathroom_type ? <span>{property.bathroom_type==="attached"?"Attached bath":property.bathroom_type==="none"?"No bathroom":property.bathroom_type+" bath"}</span> : property.bathrooms !== null ? <span>{property.bathrooms} bath</span> : null}{property.kitchen_type ? <span>{property.kitchen_type==="not_available"?"No kitchen":property.kitchen_type+" kitchen"}</span> : null}</div>
         <div className={styles.listingPrice}>{money(property.rent_amount)} <small>/ {property.rent_period}</small><b>↗</b></div>
       </div>
     </Link>
