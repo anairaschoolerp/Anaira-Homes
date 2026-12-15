@@ -10,7 +10,7 @@ export default function PropertyLocationSelect({locations}:{locations:LocationRo
  const [cityId,setCityId]=useState("");
  const [localityId,setLocalityId]=useState("");
  const byParent=useMemo(()=>{const map=new Map<string,LocationRow[]>();for(const item of locations){if(!item.parent_id)continue;const list=map.get(item.parent_id)??[];list.push(item);map.set(item.parent_id,list);}for(const list of map.values())list.sort((a,b)=>a.name.localeCompare(b.name));return map;},[locations]);
- const states=locations.filter(x=>x.level==="state"&&!x.parent_id).sort((a,b)=>a.name.localeCompare(b.name));
+ const states=locations.filter(x=>x.level==="state").sort((a,b)=>a.name.localeCompare(b.name));
  const districts=stateId?(byParent.get(stateId)??[]).filter(x=>x.level==="district"):[];
  const cities=districtId?(byParent.get(districtId)??[]).filter(x=>x.level==="city"):[];
  const localities=cityId?(byParent.get(cityId)??[]).filter(x=>x.level==="locality"):[];
