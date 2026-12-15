@@ -181,7 +181,7 @@ export default async function HomeExperience() {
         <div className={styles.footerBottom}><span>© {new Date().getFullYear()} Anaira Graphics & Digital Solution</span><Link href="/admin/login">Admin portal ↗</Link><span>Built for better living.</span></div>
       </footer>
       <nav className={styles.mobileNav} aria-label="Mobile navigation">
-        <Link href="/" aria-current="page"><span>⌂</span>Home</Link><Link href="/search"><span>⌕</span>Search</Link><Link href="/account"><span>♡</span>Saved</Link><Link href="/account"><span>▤</span>Enquiries</Link><Link href={signedIn ? "/account" : "/login"}><span>◯</span>Account</Link>
+        <Link href="/" aria-current="page"><span>⌂</span>Home</Link><Link href="/search"><span>⌕</span>Search</Link><Link href="/account"><span>▤</span>Enquiries</Link><Link href={signedIn ? "/account" : "/login"}><span>◯</span>Account</Link>
       </nav>
     </main>
   );
