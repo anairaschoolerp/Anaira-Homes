@@ -12,7 +12,7 @@ export async function createCategoryAction(fd:FormData){const s=await adminClien
 export async function createAdminPropertyAction(fd:FormData){
  const s=await adminClient(true);
  const value=(key:string)=>String(fd.get(key)??"").trim();
- const ownerBusinessId=value("owner_business_id");
+ const ownerBusinessId=value("owner_business_id")||null;
  const title=value("title");
  const type=value("property_type");
  const locationId=value("location_id");
@@ -21,15 +21,15 @@ export async function createAdminPropertyAction(fd:FormData){
  const rentPeriod=value("rent_period")||"month";
  const listingChoice=value("listing_status");
  const images=fd.getAll("images").filter((file):file is File=>file instanceof File&&file.size>0);
- if(!ownerBusinessId||title.length<8||title.length>140||!["room","flat","house","pg","sharing"].includes(type)||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["day","week","month","year"].includes(rentPeriod)||!["draft","pending_review","published"].includes(listingChoice)||images.length>8) redirect("/admin/properties/new?error=details");
+ if(title.length<8||title.length>140||!["room","flat","house","pg","sharing"].includes(type)||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["day","week","month","year"].includes(rentPeriod)||!["draft","pending_review","published"].includes(listingChoice)||images.length>8) redirect("/admin/properties/new?error=details");
  if(images.some(file=>!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024)) redirect("/admin/properties/new?error=images");
  const [{data:business},{data:category},{data:location}]=await Promise.all([
-  s.from("owner_businesses").select("id,owner_user_id,verification_status").eq("id",ownerBusinessId).maybeSingle(),
+  ownerBusinessId ? s.from("owner_businesses").select("id,owner_user_id,verification_status").eq("id",ownerBusinessId).maybeSingle() : Promise.resolve({data:null}),
   s.from("property_categories").select("id").eq("slug",type).eq("is_active",true).maybeSingle(),
   s.from("locations").select("id").eq("id",locationId).eq("is_active",true).maybeSingle()
  ]);
- if(!business||!category||!location||business.verification_status==="suspended") redirect("/admin/properties/new?error=selection");
- const canPublish=business.verification_status==="verified";
+ if((ownerBusinessId&&!business)||!category||!location||business?.verification_status==="suspended") redirect("/admin/properties/new?error=selection");
+ const canPublish=!ownerBusinessId||business?.verification_status==="verified";
  const listingStatus=listingChoice==="published"&&canPublish?"published":listingChoice==="published"?"pending_review":listingChoice;
  const verificationStatus=canPublish&&listingStatus==="published"?"verified":"pending";
  const slugBase=title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,85)||"property";
@@ -38,7 +38,7 @@ export async function createAdminPropertyAction(fd:FormData){
  const amenities=fd.getAll("amenities").map(String).filter(x=>x.length<=50);
  const suitableFor=fd.getAll("suitable_for").map(String).filter(x=>["students","working_professionals","families","couples","bachelors","tourists"].includes(x));
  const insert={
-  owner_business_id:business.id,category_id:category.id,location_id:location.id,title,slug,
+  owner_business_id:business?.id??null,category_id:category.id,location_id:location.id,title,slug,
   description:value("description")||null,property_type:type,address_text:value("address_text")||null,
   rent_amount:rent,rent_period:rentPeriod,security_deposit:deposit,
   bedrooms:numberOrNull("bedrooms"),bathrooms:numberOrNull("bathrooms"),
@@ -48,6 +48,7 @@ export async function createAdminPropertyAction(fd:FormData){
   total_floors:numberOrNull("total_floors"),area_sqft:numberOrNull("area_sqft"),
   suitable_for:suitableFor,gender_preference:value("gender_preference")||null,
   food_included:fd.get("food_included")==="on",available_from:value("available_from")||null,
+  contact_name:value("contact_name")||null,contact_phone:value("contact_phone")||null,contact_whatsapp:value("contact_whatsapp")||null,managed_by_admin:!business,
   availability_status:"available",listing_status:listingStatus,
   verification_status:verificationStatus,is_featured:fd.get("is_featured")==="on"&&verificationStatus==="verified",
   published_at:listingStatus==="published"?new Date().toISOString():null
@@ -57,14 +58,14 @@ export async function createAdminPropertyAction(fd:FormData){
  const uploadedPaths:string[]=[];
  for(let i=0;i<images.length;i++){
   const file=images[i];const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
-  const path=business.owner_user_id+"/"+property.id+"/"+crypto.randomUUID()+"."+ext;
+  const path=(business?.owner_user_id??"admin")+"/"+property.id+"/"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await s.storage.from("property-media").upload(path,file,{contentType:file.type,upsert:false});
   if(uploadError){await s.storage.from("property-media").remove(uploadedPaths);await s.from("properties").delete().eq("id",property.id);redirect("/admin/properties/new?error=upload");}
   uploadedPaths.push(path);
   const {error:mediaError}=await s.from("property_media").insert({property_id:property.id,storage_path:path,alt_text:title,is_cover:i===0,sort_order:i});
   if(mediaError){await s.storage.from("property-media").remove(uploadedPaths);await s.from("properties").delete().eq("id",property.id);redirect("/admin/properties/new?error=media");}
  }
- await s.from("admin_audit_logs").insert({actor_user_id:String((await s.auth.getClaims()).data?.claims?.sub??""),action:"property_created",entity_type:"property",entity_id:property.id,details:{source:"super_admin",listing_status:listingStatus,media_count:images.length}});
+ await s.from("admin_audit_logs").insert({actor_user_id:String((await s.auth.getClaims()).data?.claims?.sub??""),action:"property_created",entity_type:"property",entity_id:property.id,details:{source:"super_admin",owner_linked:Boolean(business),listing_status:listingStatus,media_count:images.length}});
  revalidatePath("/");revalidatePath("/search");revalidatePath("/admin");revalidatePath("/admin/properties");
  redirect("/admin/properties?created=1");
 }
