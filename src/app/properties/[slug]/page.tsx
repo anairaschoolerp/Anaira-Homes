@@ -48,7 +48,7 @@ export default async function PropertyDetailPage({ params }: Props) {
   const signedIn = Boolean(authData?.claims);
   const money = (value: number | string) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value));
   return <main className="property-detail-page">
-    <header className="site-header"><a className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></a><Link className="owner-link" href="/search">← Browse homes</Link></header>
+    <header className="site-header"><Link className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><Link className="owner-link" href="/search">← Browse homes</Link></header>
     <div className="detail-wrap">
       <div className="detail-crumb"><Link href="/">Home</Link> / <Link href="/search">Properties</Link> / {property.title}</div>
       <div className="detail-gallery">{media.length ? media.map((item)=><div key={item.storage_path} className="detail-photo" role="img" aria-label={item.alt_text || property.title} style={{backgroundImage:`url("${base}/storage/v1/object/public/property-media/${item.storage_path.split("/").map(encodeURIComponent).join("/")}")`}}/>) : <div className="detail-photo detail-placeholder">ANAIRA HOMES</div>}</div>
