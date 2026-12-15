@@ -64,7 +64,7 @@ export async function createAdminPropertyAction(fd:FormData){
   const {error:mediaError}=await s.from("property_media").insert({property_id:property.id,storage_path:path,alt_text:title,is_cover:i===0,sort_order:i});
   if(mediaError){await s.storage.from("property-media").remove(uploadedPaths);await s.from("properties").delete().eq("id",property.id);redirect("/admin/properties/new?error=media");}
  }
- await s.from("admin_audit_logs").insert({actor_user_id:(await s.auth.getClaims()).data?.claims?.sub,action:"property_created",entity_type:"property",entity_id:property.id,details:{source:"super_admin",listing_status:listingStatus,media_count:images.length}});
+ await s.from("admin_audit_logs").insert({actor_user_id:String((await s.auth.getClaims()).data?.claims?.sub??""),action:"property_created",entity_type:"property",entity_id:property.id,details:{source:"super_admin",listing_status:listingStatus,media_count:images.length}});
  revalidatePath("/");revalidatePath("/search");revalidatePath("/admin");revalidatePath("/admin/properties");
  redirect("/admin/properties?created=1");
 }
