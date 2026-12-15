@@ -29,8 +29,9 @@ type PropertyDetail = {
     sort_order: number;
   }[] | null;
 };
-export default async function PropertyDetailPage({ params }: Props) {
+export default async function PropertyDetailPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const query = await searchParams;
   const supabase = await createClient();
   if (!supabase) notFound();
   const { data: propertyData } = await supabase.from("properties")
