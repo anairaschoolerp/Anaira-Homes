@@ -81,3 +81,19 @@
  .mobileNav a[aria-current="page"]{color:#173d31;font-weight:700}
  .mobileNav a[aria-current="page"] span{color:#173d31}
 }
+
+/* Luxury refinement: sharper editorial hierarchy, layered depth and refined motion */
+.hero{background:radial-gradient(ellipse at 78% 42%,#d9dfd3 0%,#f2f0e8 38%,#f8f6ef 75%);isolation:isolate}
+.hero:after{content:"";position:absolute;inset:18px 2.5%;border:1px solid #b89a6730;pointer-events:none;z-index:-1}
+.heroText h1{text-shadow:0 5px 24px #1c3c250b}
+.search{box-shadow:0 22px 55px #173d3115,0 2px 8px #173d3109;border:1px solid #d6c7a6}
+.search button,.ownerCard>a,.headerCta{box-shadow:0 8px 18px #173d3122;transition:transform .22s,box-shadow .22s,background .22s}
+.search button:hover,.ownerCard>a:hover,.headerCta:hover{transform:translateY(-2px);box-shadow:0 13px 25px #173d3130}
+.category,.listingCard,.whyGrid article{box-shadow:0 7px 22px #1c30200a;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.category:hover,.listingCard:hover,.whyGrid article:hover{transform:translateY(-6px);box-shadow:0 18px 38px #1c302016}
+.listingImage{background-color:#dce2d8;background-size:cover;background-position:center}
+.featured,.recent{position:relative}
+.featured:before,.recent:before{content:"";position:absolute;top:0;left:7.2%;right:7.2%;height:1px;background:linear-gradient(90deg,transparent,#b89a6755,transparent)}
+.locations{background-image:radial-gradient(ellipse at 90% 15%,#c5a66b22,transparent 36%),linear-gradient(135deg,#173d31,#102b23)}
+.ownerCard{box-shadow:0 18px 45px #173d3110;border:1px solid #d8d0c0}
+@media(max-width:600px){.hero:after{inset:10px 3%}.search{box-shadow:0 14px 35px #173d3117}.category:hover,.listingCard:hover{transform:none}}
