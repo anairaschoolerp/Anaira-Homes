@@ -35,7 +35,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
   return (
     <main className="search-page">
-      <header className="site-header"><a className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></a><a className="owner-link" href="/">← Back to home</a></header>
+      <header className="site-header"><Link className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><Link className="owner-link" href="/">← Back to home</Link></header>
       <section className="search-results-intro"><div className="eyebrow dark"><span/> PROPERTY DISCOVERY</div><h1>Find your next<br/><em>place to call home.</em></h1><p>{location ? <>Showing available homes around <b>{location}</b>.</> : "Explore verified rental properties in Kullu–Manali."}</p>
         <form className="results-filter" action="/search" method="get"><input name="location" aria-label="Location" defaultValue={location} placeholder="City or locality"/><select name="type" aria-label="Property type" defaultValue={type}><option value="any">Any property</option><option value="room">Room</option><option value="flat">Flat / Apartment</option><option value="house">House / Cottage</option><option value="pg">PG</option><option value="sharing">Shared accommodation</option></select><button type="submit">Update search →</button></form>
       </section>
@@ -48,7 +48,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <div className="live-property-image" style={url ? {backgroundImage:`linear-gradient(180deg,transparent 55%,#102b2390),url("${url}")`} : undefined}>{!url && <span>ANAIRA HOMES</span>}<i>{property.property_categories?.name ?? property.property_type}</i></div>
             <div className="live-property-body"><small>{property.locations?.name ?? "Kullu–Manali"}</small><h2>{property.title}</h2><p>{[property.bedrooms !== null ? `${property.bedrooms} bed` : null, property.bathrooms !== null ? `${property.bathrooms} bath` : null].filter(Boolean).join(" · ")}</p><strong>{money(property.rent_amount)} <em>/ {property.rent_period}</em></strong></div>
           </Link>;
-        })}</div> : <div className="empty-results"><div className="empty-icon">⌂</div><h2>{error ? "Property search is temporarily unavailable." : "No verified homes found yet."}</h2><p>{error ? "Please try again in a little while." : "Try another location or property type. New verified properties will appear here as owners publish their listings."}</p><a href="/">Return to homepage <span>↗</span></a></div>}
+        })}</div> : <div className="empty-results"><div className="empty-icon">⌂</div><h2>{error ? "Property search is temporarily unavailable." : "No verified homes found yet."}</h2><p>{error ? "Please try again in a little while." : "Try another location or property type. New verified properties will appear here as owners publish their listings."}</p><Link href="/">Return to homepage <span>↗</span></Link></div>}
       </section>
       <footer className="footer"><span>© {new Date().getFullYear()} ANAIRA HOMES</span><span>Kullu–Manali launch area</span></footer>
     </main>
