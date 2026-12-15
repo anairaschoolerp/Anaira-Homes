@@ -75,7 +75,7 @@
  .footer{grid-template-columns:1fr 1fr;gap:28px 20px;padding:34px 6% 20px}
  .footerBrand{grid-column:1/-1}
  .footerBottom{flex-wrap:wrap;justify-content:flex-start;gap:12px 20px}
- .mobileNav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);height:66px;padding:7px 5px max(7px,env(safe-area-inset-bottom));background:#fffefa;border-top:1px solid #e2dfd6;box-shadow:0 -8px 25px #142d2010}
+ .mobileNav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);height:66px;padding:7px 5px max(7px,env(safe-area-inset-bottom));background:#fffefa;border-top:1px solid #e2dfd6;box-shadow:0 -8px 25px #142d2010}
  .mobileNav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#748075;font:9px Arial,sans-serif}
  .mobileNav a span{font:19px Georgia,serif;color:#8e744d}
  .mobileNav a[aria-current="page"]{color:#173d31;font-weight:700}
