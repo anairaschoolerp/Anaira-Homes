@@ -97,3 +97,139 @@
 .locations{background-image:radial-gradient(ellipse at 90% 15%,#c5a66b22,transparent 36%),linear-gradient(135deg,#173d31,#102b23)}
 .ownerCard{box-shadow:0 18px 45px #173d3110;border:1px solid #d8d0c0}
 @media(max-width:600px){.hero:after{inset:10px 3%}.search{box-shadow:0 14px 35px #173d3117}.category:hover,.listingCard:hover{transform:none}}
+
+
+/* ANAIRA HOMES — premium editorial homepage finish */
+.page{background:#faf9f5;color:#172c22}
+.header{height:88px;background:rgba(250,249,245,.96);backdrop-filter:blur(16px);border-bottom:1px solid #dcd4c3;box-shadow:0 5px 24px #142d2008}
+.brandMark{background:linear-gradient(145deg,#173d31,#0d281f);border:1px solid #c9a66b;box-shadow:inset 0 0 0 3px #173d31,0 4px 12px #173d3122;color:#e4c991}
+.brandWords{letter-spacing:2.5px}
+.nav a{font-size:11px;letter-spacing:.2px;transition:color .2s}
+.nav a:hover{color:#a27b43}
+.headerCta{padding:15px 20px;letter-spacing:.25px;border:1px solid #b99760;background:linear-gradient(135deg,#1c4938,#102d23);box-shadow:0 8px 22px #102d2325}
+.hero{min-height:680px;padding-top:88px;padding-bottom:88px;background:#102d23}
+.heroBackdrop{background:radial-gradient(ellipse at 76% 38%,#55745b55,transparent 43%),radial-gradient(ellipse at 8% 100%,#b18a4b18,transparent 35%),linear-gradient(115deg,#0d281f 0%,#173d31 56%,#102b23 100%)}
+.heroBackdrop span{border-color:#d8bd8130}
+.heroText h1{font-size:clamp(54px,6.1vw,86px);line-height:.98;letter-spacing:-3.4px;margin-top:31px}
+.heroText h1 em{color:#dfc18b}
+.lead{max-width:465px;font-size:14px;line-height:1.95;color:#d7e0d7}
+.search{border:1px solid #d3bd91;padding:8px;box-shadow:0 24px 65px #071d1770;border-radius:3px}
+.search label{padding:14px 16px}
+.search label span{color:#8b7959;font-size:8px;letter-spacing:1.9px}
+.search input,.search select{font-size:13px;color:#20392d}
+.search button{background:linear-gradient(135deg,#dfc28e,#b9955d);color:#1a3025;font-size:10px;letter-spacing:.35px;padding:0 21px}
+.heroFoot{font-size:9px;letter-spacing:.25px;color:#d1dcd2}
+.scene{filter:drop-shadow(0 24px 40px #071b1640)}
+.sceneHalo{background:radial-gradient(circle,#d2b47a2b,transparent 69%);border-color:#d8bd8140;box-shadow:0 0 100px #c9a66b20}
+.sceneTag b{font-size:21px;color:#f1eadb}
+.scenePill{border:1px solid #d4bd91;box-shadow:0 15px 38px #071b1670}
+.promise{background:#f0ede4;padding-top:29px;padding-bottom:29px}
+.promise>div{padding-left:30px;padding-right:30px}
+.promise b{font-size:18px;color:#20392d}
+.promise span{font-size:10px;letter-spacing:.15px}
+.discover{padding-top:112px;padding-bottom:118px}
+.sectionTop{margin-bottom:51px}
+.sectionTop h2,.locationIntro h2,.ownerCard h2{letter-spacing:-2px}
+.eyebrow{color:#8c7048;letter-spacing:2.1px}
+.categoryGrid{gap:13px}
+.category{position:relative;overflow:hidden;min-height:260px;padding:25px 21px 21px;background:linear-gradient(150deg,#fffefa,#f0eee6);border:1px solid #e2dccf;box-shadow:0 10px 28px #1b30200b}
+.category:after{content:"";position:absolute;width:110px;height:110px;border:1px solid #b99a6630;border-radius:50%;right:-57px;top:58px;transition:transform .35s}
+.category:hover:after{transform:scale(1.35)}
+.categoryTop i{width:36px;height:36px;display:grid;place-items:center;border:1px solid #d5c29d;border-radius:50%;font-size:20px}
+.category h3{font-size:22px;line-height:1.2;margin-top:39px;color:#20392d}
+.category p{font-size:10px;line-height:1.8;color:#758075}
+.categoryLink{color:#365444;border-color:#ded8cb}
+.featured{padding-top:105px;padding-bottom:112px;background:linear-gradient(180deg,#eeece3,#f4f2eb)}
+.listingGrid{gap:22px}
+.listingCard{overflow:hidden;border:1px solid #e0d9ca;border-radius:2px;background:#fffefa;box-shadow:0 10px 30px #142d2010}
+.listingImage{height:245px;background-image:linear-gradient(135deg,#dce3d8,#aebfae)}
+.listingImage:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(180deg,transparent,#102b2350);pointer-events:none}
+.listingType,.featuredBadge{z-index:1;border:1px solid #d4bd91;background:#f8f4e9;color:#274536;letter-spacing:1.2px}
+.featuredBadge{background:#173d31;color:#ead5aa}
+.listingInfo{padding:22px 22px 20px}
+.listingLocation{font-size:9px;letter-spacing:1.8px;color:#9a7846}
+.listingInfo h3{font-size:24px;line-height:1.2;color:#1c3529}
+.listingMeta{gap:9px;flex-wrap:wrap}
+.listingMeta span{padding:5px 7px;background:#f2f1e9;color:#657267;font-size:9px;letter-spacing:.3px}
+.listingPrice{font-size:18px;color:#1b3a2b;border-top:1px solid #e5dfd2}
+.listingPrice small{font-size:10px}
+.listingPrice b{font-size:19px}
+.noListings{padding:30px;background:#fbfaf6;border:1px solid #ded6c5;box-shadow:0 12px 32px #142d2009}
+.noListings>span{background:#173d31;color:#e0c28b}
+.noListings b{font-size:22px;color:#20392d}
+.noListings p{font-size:11px;max-width:580px}
+.noListings>a{padding:13px 16px;background:#173d31;color:#f8f3e8;border:1px solid #c9a66b}
+.recent{padding-top:104px;padding-bottom:108px;background:#fbfaf6}
+.recentEmpty{padding:25px 28px;background:#f4f2eb;border:1px dashed #c9b994}
+.quickSearch{background:#e9e7dd;padding-top:88px;padding-bottom:88px}
+.quickLinks{gap:11px}
+.quickLinks a{padding:19px 20px;background:#fbfaf6;border-color:#ddd5c5;box-shadow:0 5px 15px #17282008}
+.quickLinks a:hover{border-color:#b9965e;box-shadow:0 10px 25px #17282012}
+.locations{padding-top:102px;padding-bottom:102px;background:radial-gradient(ellipse at 90% 10%,#c9a66b25,transparent 34%),linear-gradient(125deg,#102b23,#173d31 58%,#0d281f)}
+.locationIntro .kicker{color:#dfc18b}
+.locationIntro h2 em{color:#dfc18b}
+.placeList{border-color:#62786a}
+.placeList>a{padding:19px 7px;border-color:#526d5d;transition:padding .2s,background .2s}
+.placeList>a:hover{padding-left:15px;background:#ffffff08}
+.placeList b{font-size:23px}
+.placeList small{font-size:9px;letter-spacing:.3px}
+.ownerSection{padding-top:105px;padding-bottom:105px;gap:18px}
+.ownerCard{padding:58px 58px;background:linear-gradient(135deg,#f0ede4,#e8e5da);border:1px solid #d9cfba;box-shadow:0 18px 48px #173d3110}
+.ownerCard .eyebrow{color:#8b7048}
+.ownerCard h2{font-size:clamp(42px,4.6vw,57px);line-height:1.05}
+.ownerCard h2 em{color:#a7834f}
+.ownerCard p{font-size:12px;line-height:1.95;color:#667268}
+.ownerCard>a{padding:16px 22px;background:linear-gradient(135deg,#1c4938,#102d23);border:1px solid #b99760;letter-spacing:.25px}
+.ownerAside{position:relative;overflow:hidden;background:linear-gradient(145deg,#dfe5d9,#cbd6c9);border:1px solid #c6d0c1;padding:39px}
+.ownerAside:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #a7865440;border-radius:50%;right:-105px;top:20px;box-shadow:0 0 0 22px #a7865408,0 0 0 48px #a7865408}
+.ownerAside>span{font-size:42px;color:#a17c49}
+.ownerAside p{position:relative;z-index:1;font-size:25px;line-height:1.4;color:#233d30}
+.ownerAside small{position:relative;z-index:1;font-size:8px;letter-spacing:1.7px}
+.footer{background:#f7f5ee;border-top:1px solid #ded7c8;padding-top:49px;padding-bottom:27px}
+.footerLinks b{font-size:17px;color:#20392d}
+.footerLinks a{transition:color .2s}
+.footerBottom{border-color:#e0d9cb}
+.mobileNav{background:rgba(255,254,250,.97);backdrop-filter:blur(18px);box-shadow:0 -8px 30px #142d2015}
+.mobileNav a[aria-current="page"] span{color:#b18b53}
+@media(max-width:900px){
+ .hero{min-height:0;padding-top:72px;padding-bottom:70px}
+ .scene{margin-top:34px}
+ .discover,.featured,.recent{padding-top:76px;padding-bottom:80px}
+ .categoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .category:last-child{grid-column:1/-1;min-height:210px}
+ .ownerCard{padding:42px 35px}
+}
+@media(max-width:600px){
+ .header{height:72px}
+ .headerCta{padding:12px 12px;font-size:9px}
+ .hero{padding:54px 6% 56px}
+ .heroText h1{font-size:clamp(48px,13vw,60px);letter-spacing:-2.7px}
+ .lead{font-size:12px;line-height:1.85}
+ .search{border-radius:2px}
+ .search button{height:48px}
+ .scene{margin-top:27px}
+ .promise{padding:22px 7%}
+ .promise>div{padding:0 0 13px}
+ .discover,.featured,.recent{padding:66px 6%}
+ .sectionTop h2,.locationIntro h2{font-size:43px}
+ .categoryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .category{min-height:225px;padding:17px 14px}
+ .category:last-child{grid-column:1/-1;min-height:190px}
+ .category h3{font-size:18px;margin-top:27px}
+ .listingImage{height:235px}
+ .listingInfo{padding:19px}
+ .listingInfo h3{font-size:22px}
+ .noListings{padding:20px;gap:13px}
+ .noListings>div{flex:1 1 calc(100% - 65px)}
+ .noListings>a{margin-left:61px}
+ .quickSearch{padding:61px 6%}
+ .locations{padding:68px 7%}
+ .ownerSection{padding:62px 5%}
+ .ownerCard{padding:35px 24px}
+ .ownerCard h2{font-size:40px}
+ .ownerAside{min-height:205px;padding:28px}
+ .footer{padding:34px 6% 22px}
+}
+@media(prefers-reduced-motion:reduce){
+ .page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
