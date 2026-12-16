@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-async function adminClient(superOnly=false){const s=await createClient();if(!s)redirect("/admin/login");const {data}=await s.auth.getClaims();if(!data?.claims)redirect("/admin/login");const uid=String(data.claims.sub);const {data:r}=await s.from("user_roles").select("role").eq("user_id",uid).maybeSingle();if(!r||!(superOnly?r.role==="super_admin":["admin","super_admin"].includes(r.role)))redirect("/admin/login?error=unauthorized");return s;}
+async function adminClient(superOnly=true){const s=await createClient();if(!s)redirect("/admin/login");const {data}=await s.auth.getClaims();if(!data?.claims)redirect("/admin/login");const uid=String(data.claims.sub);const {data:r}=await s.from("user_roles").select("role").eq("user_id",uid).maybeSingle();if(!r||!(superOnly?r.role==="super_admin":["admin","super_admin"].includes(r.role)))redirect("/admin/login?error=unauthorized");return s;}
 export async function reviewPropertyAction(fd:FormData){const s=await adminClient();const id=String(fd.get("id")??"");const listing=String(fd.get("listing_status")??"");const verification=String(fd.get("verification_status")??"");const featured=fd.get("is_featured")==="on";const reason=String(fd.get("reason")??"").slice(0,500);const {error}=await s.rpc("admin_review_property",{p_property_id:id,p_listing_status:listing,p_verification_status:verification,p_is_featured:featured,p_reason:reason||null});if(error)redirect("/admin/properties?error=review");revalidatePath("/");revalidatePath("/search");revalidatePath("/admin/properties");redirect("/admin/properties?updated=1");}
 export async function verifyOwnerAction(fd:FormData){const s=await adminClient();const id=String(fd.get("id")??"");const status=String(fd.get("status")??"");const reason=String(fd.get("reason")??"").slice(0,500);const {error}=await s.rpc("admin_verify_owner",{p_business_id:id,p_status:status,p_reason:reason||null});if(error)redirect("/admin/owners?error=verify");revalidatePath("/admin/owners");redirect("/admin/owners?updated=1");}
 export async function changeUserRoleAction(fd:FormData){const s=await adminClient(true);const id=String(fd.get("id")??"");const role=String(fd.get("role")??"");const {error}=await s.rpc("admin_set_user_role",{p_user_id:id,p_role:role});if(error)redirect("/admin/users?error=role");revalidatePath("/admin/users");redirect("/admin/users?updated=1");}
@@ -88,4 +88,17 @@ export async function reviewVehicleDamageAction(fd:FormData){
  if(!id||!["reported","under_review","accepted","rejected","resolved"].includes(status))redirect("/admin/vehicles?error=damage");
  const {error}=await s.from("vehicle_damage_reports").update({status,resolution_note:note||null,resolved_at:["resolved","accepted","rejected"].includes(status)?new Date().toISOString():null}).eq("id",id);
  if(error)redirect("/admin/vehicles?error=damage");revalidatePath("/admin/vehicles");redirect("/admin/vehicles?updated=damage");
+}
+
+export async function updatePropertyEnquiryAdminAction(fd:FormData){
+ const s=await adminClient(true);
+ const id=String(fd.get("id")??"");
+ const status=String(fd.get("status")??"");
+ const note=String(fd.get("owner_note")??"").trim().slice(0,2000)||null;
+ const allowed=["NEW","CONTACTED","VISIT_REQUESTED","VISIT_SCHEDULED","VISITED","NEGOTIATION","CONVERTED","CLOSED"];
+ if(!id||!allowed.includes(status))redirect("/admin/enquiries?error=status");
+ const {error}=await s.from("property_enquiries").update({status,owner_note:note,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)redirect("/admin/enquiries?error=save");
+ revalidatePath("/admin");revalidatePath("/admin/enquiries");revalidatePath("/account");
+ redirect("/admin/enquiries?updated=1");
 }
