@@ -25,3 +25,12 @@ export async function cancelVehicleBookingAction(fd:FormData){
  const {error}=await s.rpc("customer_cancel_vehicle_booking",{p_booking_id:id,p_reason:reason||"Customer cancelled"});
  if(error)redirect("/account?error=cancel-booking");revalidatePath("/account");redirect("/account?vehicleBooking=cancelled");
 }
+
+export async function reportVehicleDamageAction(fd:FormData){
+ const s=await createClient();if(!s)redirect("/login");const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/login?next=/account");
+ const bookingId=String(fd.get("booking_id")??""),description=String(fd.get("description")??"").trim(),charge=String(fd.get("estimated_charge")??"").trim();
+ if(!bookingId||description.length<10||description.length>2000)redirect("/account?error=damage-report");
+ const amount=charge?Number(charge):null;if(amount!==null&&(!Number.isFinite(amount)||amount<0))redirect("/account?error=damage-report");
+ const {error}=await s.from("vehicle_damage_reports").insert({booking_id:bookingId,reported_by:String(c.claims.sub),description,estimated_charge:amount,evidence:[]});
+ if(error)redirect("/account?error=damage-report");revalidatePath("/account");redirect("/account?damage=reported");
+}
