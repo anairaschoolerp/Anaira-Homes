@@ -70,3 +70,17 @@ export async function reviewVehicleBookingAction(fd:FormData){
  const {error}=await s.rpc("partner_review_vehicle_booking",{p_booking_id:id,p_decision:decision,p_note:note||null});
  if(error)redirect("/owner/vehicles/bookings?error=update");revalidatePath("/owner/vehicles/bookings");revalidatePath("/account");redirect("/owner/vehicles/bookings?updated=1");
 }
+
+export async function createVehicleBlockAction(fd:FormData){
+ const {s,userId}=await signedIn();const vehicleId=val(fd,"vehicle_id");const start=val(fd,"starts_at");const end=val(fd,"ends_at");const type=val(fd,"availability_type");const note=val(fd,"note");
+ const a=new Date(start),b=new Date(end);if(!vehicleId||!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a||!["blocked","maintenance","partner_hold"].includes(type))redirect("/owner/vehicles/availability?error=details");
+ const {data:business}=await s.from("owner_businesses").select("id").eq("owner_user_id",userId).maybeSingle();if(!business)redirect("/owner");
+ const {data:vehicle}=await s.from("vehicles").select("id").eq("id",vehicleId).eq("owner_business_id",business.id).maybeSingle();if(!vehicle)redirect("/owner/vehicles/availability?error=vehicle");
+ const {error}=await s.from("vehicle_availability").insert({vehicle_id:vehicleId,starts_at:a.toISOString(),ends_at:b.toISOString(),availability_type:type,note:note||null,created_by:userId});
+ if(error)redirect("/owner/vehicles/availability?error=save");revalidatePath("/owner/vehicles/availability");redirect("/owner/vehicles/availability?updated=1");
+}
+export async function deleteVehicleBlockAction(fd:FormData){
+ const {s,userId}=await signedIn();const id=val(fd,"block_id");const {data:b}=await s.from("owner_businesses").select("id").eq("owner_user_id",userId).maybeSingle();if(!b)redirect("/owner");
+ const {data:vehicles}=await s.from("vehicles").select("id").eq("owner_business_id",b.id);const ids=(vehicles??[]).map(x=>x.id);
+ const {error}=await s.from("vehicle_availability").delete().eq("id",id).in("vehicle_id",ids);if(error)redirect("/owner/vehicles/availability?error=delete");revalidatePath("/owner/vehicles/availability");redirect("/owner/vehicles/availability?updated=1");
+}
