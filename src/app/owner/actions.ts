@@ -15,6 +15,11 @@ export async function createVehicleAction(fd:FormData){
  const title=v("title"),brand=v("brand"),model=v("model"),categoryId=v("category_id"),locationId=v("location_id");
  const rent=Number(v("rent_day")),deposit=Number(v("security_deposit")||0);
  const fuel=v("fuel_type"),transmission=v("transmission")||null;
+ const images=fd.getAll("images").filter((f):f is File=>f instanceof File&&f.size>0);
+ const docs=[["registration_certificate",fd.get("rc_file")],["insurance",fd.get("insurance_file")],["pollution_certificate",fd.get("puc_file")],["permit",fd.get("permit_file")]] as const;
+ const requiredDocs=docs.slice(0,3);
+ if(images.length>8||images.some(f=>!["image/jpeg","image/png","image/webp","image/avif"].includes(f.type)||f.size>10*1024*1024))redirect("/owner/vehicles/new?error=files");
+ if(requiredDocs.some(([,f])=>!(f instanceof File)||f.size===0||f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))||docs.slice(3).some(([,f])=>f instanceof File&&f.size>0&&(f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))))redirect("/owner/vehicles/new?error=documents");
  const business=await s.from("owner_businesses").select("id,verification_status").eq("owner_user_id",userId).maybeSingle();
  if(!business.data||business.data.verification_status!=="verified")redirect("/owner?error=vehicle-verification");
  if(title.length<5||!brand||!model||!categoryId||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["petrol","electric","hybrid"].includes(fuel)|| (transmission&&!["automatic","manual"].includes(transmission)))redirect("/owner/vehicles/new?error=details");
@@ -35,12 +40,8 @@ export async function createVehicleAction(fd:FormData){
   listing_status:"pending_review",verification_status:"pending",availability_status:"available"
  }).select("id").single();
  if(error||!vehicle)redirect("/owner/vehicles/new?error=save");
- const images=fd.getAll("images").filter((f):f is File=>f instanceof File&&f.size>0);
- const docs=[["registration_certificate",fd.get("rc_file")],["insurance",fd.get("insurance_file")],["pollution_certificate",fd.get("puc_file")],["permit",fd.get("permit_file")]] as const;
- if(images.length>8||docs.some(([,f])=>f instanceof File&&f.size>10*1024*1024))redirect("/owner/vehicles/new?error=files");
  let uploaded=0;
  for(const file of images){
-  if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024)continue;
   const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];const path=userId+"/"+vehicle.id+"/"+crypto.randomUUID()+"."+ext;
   const up=await s.storage.from("vehicle-media").upload(path,file,{contentType:file.type,upsert:false});if(up.error)continue;
   const ins=await s.from("vehicle_media").insert({vehicle_id:vehicle.id,storage_path:path,alt_text:title,is_cover:uploaded===0,sort_order:uploaded});
@@ -48,7 +49,6 @@ export async function createVehicleAction(fd:FormData){
  }
  for(const [type,raw] of docs){
   if(!(raw instanceof File)||raw.size===0)continue;
-  if(!["application/pdf","image/jpeg","image/png"].includes(raw.type)||raw.size>10*1024*1024)continue;
   const ext=raw.type==="application/pdf"?"pdf":raw.type==="image/jpeg"?"jpg":"png";const path=userId+"/"+vehicle.id+"/"+type+"-"+crypto.randomUUID()+"."+ext;
   const up=await s.storage.from("vehicle-documents").upload(path,raw,{contentType:raw.type,upsert:false});if(up.error)continue;
   const ins=await s.from("vehicle_documents").insert({vehicle_id:vehicle.id,document_type:type,storage_path:path,verification_status:"pending"});
