@@ -73,9 +73,10 @@ export async function reviewVehicleBookingAction(fd:FormData){
  if(error)redirect("/owner/vehicles/bookings?error=update");revalidatePath("/owner/vehicles/bookings");revalidatePath("/account");redirect("/owner/vehicles/bookings?updated=1");
 }
 
+function parseIndiaDateTime(value:string){return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)?new Date(value+":00+05:30"):new Date(value);}
 export async function createVehicleBlockAction(fd:FormData){
  const {s,userId}=await signedIn();const vehicleId=val(fd,"vehicle_id");const start=val(fd,"starts_at");const end=val(fd,"ends_at");const type=val(fd,"availability_type");const note=val(fd,"note");
- const a=new Date(start),b=new Date(end);if(!vehicleId||!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a||!["blocked","maintenance","partner_hold"].includes(type))redirect("/owner/vehicles/availability?error=details");
+ const a=parseIndiaDateTime(start),b=parseIndiaDateTime(end);if(!vehicleId||!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a||!["blocked","maintenance","partner_hold"].includes(type))redirect("/owner/vehicles/availability?error=details");
  const {data:business}=await s.from("owner_businesses").select("id").eq("owner_user_id",userId).maybeSingle();if(!business)redirect("/owner");
  const {data:vehicle}=await s.from("vehicles").select("id").eq("id",vehicleId).eq("owner_business_id",business.id).maybeSingle();if(!vehicle)redirect("/owner/vehicles/availability?error=vehicle");
  const {error}=await s.from("vehicle_availability").insert({vehicle_id:vehicleId,starts_at:a.toISOString(),ends_at:b.toISOString(),availability_type:type,note:note||null,created_by:userId});
