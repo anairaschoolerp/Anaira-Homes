@@ -4,67 +4,90 @@ import { createClient } from "@/lib/supabase/server";
 import { createPropertyEnquiryAction } from "@/app/auth/actions";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ error?: string }> };
-
 type PropertyDetail = {
-  id: string;
-  title: string;
-  slug: string;
-  description: string | null;
-  property_type: string;
-  address_text: string | null;
-  rent_amount: number | string;
-  rent_period: string;
-  security_deposit: number | string;
-  bedrooms: number | null;
-  bathrooms: number | null;
-  furnishing_status: string | null;
-  amenities: string[] | null;
-  available_from: string | null;
-  room_configuration: string | null;
-  bathroom_type: string | null;
-  kitchen_type: string | null;
-  contact_name: string | null;
-  contact_phone: string | null;
-  contact_whatsapp: string | null;
-  locations: { name: string } | null;
-  property_categories: { name: string } | null;
-  property_media: {
-    storage_path: string;
-    alt_text: string | null;
-    is_cover: boolean;
-    sort_order: number;
-  }[] | null;
+  id: string; title: string; slug: string; description: string | null; property_type: string;
+  address_text: string | null; rent_amount: number | string; rent_period: string;
+  security_deposit: number | string; bedrooms: number | null; bathrooms: number | null;
+  furnishing_status: string | null; amenities: string[] | null; available_from: string | null;
+  room_configuration: string | null; bathroom_type: string | null; kitchen_type: string | null;
+  contact_name: string | null; contact_phone: string | null; contact_whatsapp: string | null;
+  area_sqft: number | string | null; floor_number: number | null; total_floors: number | null;
+  suitable_for: string[] | null; food_included: boolean | null;
+  locations: { name: string } | null; property_categories: { name: string } | null;
+  property_media: { storage_path: string; alt_text: string | null; is_cover: boolean; sort_order: number }[] | null;
 };
+const humanize=(value:string)=>value.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+const money=(value:number|string)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value));
 export default async function PropertyDetailPage({ params, searchParams }: Props) {
-  const { slug } = await params;
-  const query = await searchParams;
-  const supabase = await createClient();
-  if (!supabase) notFound();
-  const { data: propertyData } = await supabase.from("properties")
-    .select("id,title,slug,description,property_type,address_text,rent_amount,rent_period,security_deposit,bedrooms,bathrooms,furnishing_status,amenities,available_from,room_configuration,bathroom_type,kitchen_type,contact_name,contact_phone,contact_whatsapp,locations(name),property_categories(name),property_media(storage_path,alt_text,is_cover,sort_order)")
-    .eq("slug", slug)
-    .eq("listing_status", "published")
-    .eq("verification_status", "verified")
-    .eq("availability_status", "available")
-    .maybeSingle();
-  const property = propertyData as unknown as PropertyDetail | null;
-  if (!property) notFound();
-  const media = [...(property.property_media ?? [])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order);
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const { data: authData } = await supabase.auth.getClaims();
-  const signedIn = Boolean(authData?.claims);
-  const money = (value: number | string) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value));
-  return <main className="property-detail-page">
-    <header className="site-header"><Link className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><Link className="owner-link" href="/search">← Browse homes</Link></header>
-    <div className="detail-wrap">
-      <div className="detail-crumb"><Link href="/">Home</Link> / <Link href="/search">Properties</Link> / {property.title}</div>
-      <div className="detail-gallery">{media.length ? media.map((item)=><div key={item.storage_path} className="detail-photo" role="img" aria-label={item.alt_text || property.title} style={{backgroundImage:`url("${base}/storage/v1/object/public/property-media/${item.storage_path.split("/").map(encodeURIComponent).join("/")}")`}}/>) : <div className="detail-photo detail-placeholder">ANAIRA HOMES</div>}</div>
-      <div className="detail-columns"><article><small className="detail-location">{property.locations?.name ?? "Kullu–Manali"} · {property.property_categories?.name ?? property.property_type}</small><h1>{property.title}</h1><p className="detail-description">{property.description || "Contact the property owner for more information about this home."}</p>
-        <div className="detail-facts">{property.bedrooms !== null && <span><b>{property.bedrooms}</b> Bedrooms</span>}{property.bathrooms !== null && <span><b>{property.bathrooms}</b> Bathrooms</span>}{property.furnishing_status && <span><b>{property.furnishing_status.replace("_"," ")}</b> Furnishing</span>}{property.room_configuration && <span><b>{property.room_configuration.replaceAll("_"," ").toUpperCase()}</b> Room type</span>}{property.bathroom_type && <span><b>{property.bathroom_type==="none"?"No bathroom":property.bathroom_type.replace("_"," ")}</b> Bathroom</span>}{property.kitchen_type && <span><b>{property.kitchen_type==="not_available"?"No kitchen":property.kitchen_type.replace("_"," ")}</b> Kitchen</span>}</div>
-        {Array.isArray(property.amenities) && property.amenities.length > 0 && <section className="detail-amenities"><h2>What this place offers</h2><ul>{property.amenities.map((amenity) => <li key={amenity}>{amenity.replace(/_/g, " ")}</li>)}</ul></section>}
-        {property.address_text && <p className="detail-address">{property.address_text}</p>}{(property.contact_name||property.contact_phone||property.contact_whatsapp)&&<section className="detail-contact"><h2>Listing contact</h2>{property.contact_name&&<p>{property.contact_name}</p>}{property.contact_phone&&<p><a href={`tel:${property.contact_phone}`}>{property.contact_phone}</a></p>}{property.contact_whatsapp&&<p><a href={`https://wa.me/${property.contact_whatsapp.replace(/[^0-9]/g,"")}`} target="_blank" rel="noreferrer">Contact on WhatsApp ↗</a></p>}</section>}
-      </article><aside className="detail-price"><small>{property.rent_period.toUpperCase()} RENT</small><strong>{money(property.rent_amount)} <em>/ {property.rent_period}</em></strong><p>Security deposit: {money(property.security_deposit)}</p><p>Availability: {property.available_from || "Contact owner"}</p>{query.error === "enquiry" && <p className="auth-alert">Please enter a valid phone number and message (at least 10 characters), then try again.</p>}{signedIn ? <form action={createPropertyEnquiryAction} className="property-enquiry-form"><input type="hidden" name="property_id" value={property.id}/><input type="hidden" name="slug" value={property.slug}/><label>Your phone number<input name="customer_phone" type="tel" required minLength={7} maxLength={20} placeholder="+91 98765 43210"/></label><label>Preferred visit date (optional)<input name="preferred_visit_date" type="date" min={new Date().toISOString().slice(0,10)}/></label><label>Your message<textarea name="message" rows={4} minLength={10} required defaultValue={`I am interested in ${property.title}. Please share more details and arrange a visit if possible.`}/></label><button type="submit">Send property enquiry ↗</button></form> : <Link className="detail-enquire-link" href={`/login?next=${encodeURIComponent(`/properties/${property.slug}`)}`}>Sign in to enquire ↗</Link>}<small>Never pay a deposit before verifying the property and owner.</small></aside></div>
+  const { slug }=await params; const query=await searchParams; const supabase=await createClient(); if(!supabase) notFound();
+  const {data:propertyData}=await supabase.from("properties")
+    .select("id,title,slug,description,property_type,address_text,rent_amount,rent_period,security_deposit,bedrooms,bathrooms,furnishing_status,amenities,available_from,room_configuration,bathroom_type,kitchen_type,contact_name,contact_phone,contact_whatsapp,area_sqft,floor_number,total_floors,suitable_for,food_included,locations(name),property_categories(name),property_media(storage_path,alt_text,is_cover,sort_order)")
+    .eq("slug",slug).eq("listing_status","published").eq("verification_status","verified").eq("availability_status","available").maybeSingle();
+  const property=propertyData as unknown as PropertyDetail|null; if(!property) notFound();
+  const media=[...(property.property_media??[])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order);
+  const base=process.env.NEXT_PUBLIC_SUPABASE_URL??"";
+  const photos=media.map(item=>({ ...item, url:base+"/storage/v1/object/public/property-media/"+item.storage_path.split("/").map(encodeURIComponent).join("/") }));
+  const {data:authData}=await supabase.auth.getClaims(); const signedIn=Boolean(authData?.claims);
+  const location=property.locations?.name??"Kullu–Manali";
+  const contact=property.contact_whatsapp||property.contact_phone||"";
+  let phone=contact.replace(/\D/g,""); if(phone.length===10) phone="91"+phone; if(phone.startsWith("0")&&phone.length===11) phone=phone.slice(1);
+  const propertyUrl="https://manali.vercel.app/properties/"+property.slug;
+  const message=[
+    "Hello! I am interested in this property listed on ANAIRA HOMES.",
+    "",
+    "Property: "+property.title,
+    "Location: "+location,
+    "Rent: "+money(property.rent_amount)+" / "+property.rent_period,
+    "Property link: "+propertyUrl,
+    "",
+    "Please share current availability, more photos, exact location and other details. I would also like to arrange a visit.",
+    "",
+    "Thank you!"
+  ].join("\n");
+  const whatsappUrl=phone?"https://wa.me/"+phone+"?text="+encodeURIComponent(message):"";
+  const mapsQuery=[property.address_text,location].filter(Boolean).join(", ");
+  return <main className="lux-property-page">
+    <header className="site-header lux-property-header"><Link className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><Link className="owner-link" href="/search">← Browse homes</Link></header>
+    <div className="lux-property-wrap">
+      <nav className="lux-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/search">Properties</Link><span>/</span><span>{property.title}</span></nav>
+      <section className="lux-property-heading">
+        <div><div className="lux-eyebrow"><span/> CURATED LIVING · KULLU–MANALI</div><div className="lux-title-row"><h1>{property.title}</h1><span className="lux-verified"><i/> Verified listing</span></div><p>{location}{property.address_text?" · "+property.address_text:""} <span>·</span> {property.property_categories?.name??humanize(property.property_type)}</p></div>
+        <div className="lux-heading-price"><small>STARTING RENT</small><strong>{money(property.rent_amount)}</strong><span>per {property.rent_period}</span></div>
+      </section>
+      <section className={"lux-gallery "+(photos.length===1?"lux-gallery-single":"")} aria-label="Property photographs">
+        {photos.length>0? <><a className="lux-gallery-main" href={photos[0].url} target="_blank" rel="noreferrer" style={{backgroundImage:"url("+JSON.stringify(photos[0].url)+")"}} aria-label="Open main property photo"><span>VIEW PHOTO ↗</span></a><div className="lux-gallery-side">{photos.slice(1,5).map((photo,i)=><a key={photo.storage_path} href={photo.url} target="_blank" rel="noreferrer" className="lux-gallery-thumb" style={{backgroundImage:"url("+JSON.stringify(photo.url)+")"}} aria-label={"Open property photo "+(i+2)}>{i===3&&photos.length>5?<b>+{photos.length-5} PHOTOS</b>:null}</a>)}</div></>:<div className="lux-no-photos"><span>ANAIRA HOMES</span><b>Photos coming soon</b><small>Contact us to request current property photographs.</small></div>}
+      </section>
+      <div className="lux-property-layout">
+        <article className="lux-property-content">
+          <div className="lux-section-kicker">THE SPACE</div><h2>A place to feel <em>at home.</em></h2>
+          <p className="lux-description">{property.description||"For complete details, current availability and a personal viewing, contact the property representative."}</p>
+          <section className="lux-spec-grid">
+            {property.room_configuration&&<div><small>ROOM TYPE</small><b>{humanize(property.room_configuration)}</b></div>}
+            {property.bedrooms!==null&&<div><small>BEDROOMS / BEDS</small><b>{property.bedrooms}</b></div>}
+            {property.bathrooms!==null&&<div><small>BATHROOMS</small><b>{property.bathrooms}</b></div>}
+            {property.bathroom_type&&<div><small>BATHROOM STYLE</small><b>{humanize(property.bathroom_type)}</b></div>}
+            {property.kitchen_type&&<div><small>KITCHEN</small><b>{property.kitchen_type==="not_available"?"Not available":humanize(property.kitchen_type)}</b></div>}
+            {property.furnishing_status&&<div><small>FURNISHING</small><b>{humanize(property.furnishing_status)}</b></div>}
+            {property.area_sqft&&<div><small>AREA</small><b>{Number(property.area_sqft).toLocaleString("en-IN")} sq. ft.</b></div>}
+            {property.floor_number!==null&&property.floor_number!==undefined&&<div><small>FLOOR</small><b>{property.floor_number}{property.total_floors!==null? " of "+property.total_floors:""}</b></div>}
+            {property.food_included&&<div><small>MEALS</small><b>Food included</b></div>}
+          </section>
+          {Array.isArray(property.amenities)&&property.amenities.length>0&&<section className="lux-detail-section"><div className="lux-section-kicker">COMFORT & CONVENIENCE</div><h2>What this place <em>offers.</em></h2><div className="lux-amenities">{property.amenities.map(a=><span key={a}><i>✓</i>{humanize(a)}</span>)}</div></section>}
+          {Array.isArray(property.suitable_for)&&property.suitable_for.length>0&&<section className="lux-detail-section"><div className="lux-section-kicker">GOOD TO KNOW</div><h2>Suitable <em>for.</em></h2><div className="lux-amenities">{property.suitable_for.map(a=><span key={a}><i>✓</i>{humanize(a)}</span>)}</div></section>}
+          <section className="lux-location-card"><div><div className="lux-section-kicker">THE NEIGHBOURHOOD</div><h2>Find your place in <em>{location}.</em></h2><p>{property.address_text||location+", Himachal Pradesh"}</p><a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapsQuery)} target="_blank" rel="noreferrer">OPEN LOCATION IN MAPS ↗</a></div><div className="lux-location-mark">⌖</div></section>
+          {(property.contact_name||property.contact_phone)&&<p className="lux-contact-note">Listing contact: <b>{property.contact_name||"Property representative"}</b>{property.contact_phone?" · "+property.contact_phone:""}</p>}
+        </article>
+        <aside className="lux-booking-card">
+          <div className="lux-section-kicker">PROPERTY ENQUIRY</div><div className="lux-rent-line"><strong>{money(property.rent_amount)}</strong><span>/ {property.rent_period}</span></div>
+          <div className="lux-price-divider"/><div className="lux-price-row"><span>Security deposit</span><b>{money(property.security_deposit)}</b></div><div className="lux-price-row"><span>Available from</span><b>{property.available_from||"Please enquire"}</b></div>
+          {query.error==="enquiry"&&<p className="auth-alert">Please enter a valid phone number and message (at least 10 characters), then try again.</p>}
+          {whatsappUrl?<a className="lux-whatsapp-button" href={whatsappUrl} target="_blank" rel="noreferrer"><span>◉</span><span>ENQUIRE ON WHATSAPP<small>Opens with your message ready</small></span><b>↗</b></a>:<div className="lux-no-contact">WhatsApp contact is not available for this listing. Please use the enquiry form.</div>}
+          {signedIn?<form action={createPropertyEnquiryAction} className="property-enquiry-form lux-enquiry-form"><input type="hidden" name="property_id" value={property.id}/><input type="hidden" name="slug" value={property.slug}/><label>Your phone number<input name="customer_phone" type="tel" required minLength={7} maxLength={20} placeholder="+91 98765 43210"/></label><label>Preferred visit date (optional)<input name="preferred_visit_date" type="date" min={new Date().toISOString().slice(0,10)}/></label><label>Your message<textarea name="message" rows={4} minLength={10} required defaultValue={"I am interested in "+property.title+". Please share more details and arrange a visit if possible."}/></label><button type="submit">SUBMIT ENQUIRY ↗</button></form>:<Link className="lux-login-enquiry" href={"/login?next="+encodeURIComponent("/properties/"+property.slug)}>Sign in to submit a tracked enquiry ↗</Link>}
+          <p className="lux-safety-note">Please visit and verify the property before making any payment. Never transfer a deposit without confirming the owner and terms.</p>
+        </aside>
+      </div>
     </div>
+    <div className="lux-mobile-actions">{whatsappUrl?<a href={whatsappUrl} target="_blank" rel="noreferrer" className="lux-mobile-wa">WhatsApp enquiry ↗</a>:<a href="#property-enquiry" className="lux-mobile-wa">Enquire now ↗</a>}<a href={property.contact_phone?"tel:"+property.contact_phone:whatsappUrl||"#"}>Call / Contact</a></div>
     <footer className="footer"><span>© {new Date().getFullYear()} ANAIRA HOMES</span><span>Built for better living.</span></footer>
   </main>;
 }
