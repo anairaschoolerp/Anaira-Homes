@@ -1,7 +1,6 @@
 "use server";
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
-import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
 export async function requestVehicleBookingAction(fd:FormData){
  const s=await createClient();if(!s)redirect("/login?error=config");const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/login?next=/vehicles");
