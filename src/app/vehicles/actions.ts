@@ -7,7 +7,7 @@ export async function requestVehicleBookingAction(fd:FormData){
  const id=String(fd.get("vehicle_id")??"");const pickup=String(fd.get("pickup_at")??"");const ret=String(fd.get("return_at")??"");const pl=String(fd.get("pickup_location")??"").trim();const rl=String(fd.get("return_location")??"").trim();const note=String(fd.get("customer_note")??"").trim();
  if(!id||!pickup||!ret||!pl||!rl)redirect("/vehicles?error=booking-details");
  const start=new Date(pickup),end=new Date(ret);if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start)redirect("/vehicles?error=booking-dates");
- const {data,error}=await s.rpc("request_vehicle_booking",{p_vehicle_id:id,p_pickup_at:start.toISOString(),p_return_at:end.toISOString(),p_pickup_location:pl,p_return_location:rl,p_customer_note:note||null});
+ const {data,error}=await s.rpc("request_vehicle_booking",{p_vehicle_id:id,p_pickup_at:start.toISOString(),p_return_at:end.toISOString(),p_pickup_location:pl,p_return_location:rl,p_customer_note:note||null,p_delivery_requested:fd.get("delivery_requested")==="on"});
  if(error||!data?.length)redirect("/vehicles?error=booking-unavailable");
  revalidatePath("/account");redirect("/account?vehicleBooking=requested");
 }
