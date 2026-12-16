@@ -16,7 +16,9 @@ export async function POST(req:Request){
  if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected))return NextResponse.json({error:"Payment signature verification failed"},{status:400});
  const admin=createSupabaseClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
  const {data:b}=await admin.from("vehicle_bookings").select("id,customer_user_id,status,payment_status,total_amount").eq("id",bookingId).maybeSingle();
- if(!b||b.customer_user_id!==String(claims.claims.sub))return NextResponse.json({error:"Booking does not match this payment"},{status:409});\n if(b.status==="confirmed"&&b.payment_status==="paid")return NextResponse.json({success:true,bookingId});\n if(b.status!=="payment_pending")return NextResponse.json({error:"Booking is not awaiting payment"},{status:409});
+ if(!b||b.customer_user_id!==String(claims.claims.sub))return NextResponse.json({error:"Booking does not match this payment"},{status:409});
+ if(b.status==="confirmed"&&b.payment_status==="paid")return NextResponse.json({success:true,bookingId});
+ if(b.status!=="payment_pending")return NextResponse.json({error:"Booking is not awaiting payment"},{status:409});
  const providerCheck=await fetch("https://api.razorpay.com/v1/payments/"+encodeURIComponent(paymentId),{headers:{Authorization:"Basic "+Buffer.from(keyId+":"+keySecret).toString("base64")},cache:"no-store"});
  const providerPayment=await providerCheck.json();if(!providerCheck.ok||providerPayment.order_id!==orderId||providerPayment.status!=="captured"||Number(providerPayment.amount)!==Math.round(Number(b.total_amount)*100))return NextResponse.json({error:"Payment is not captured or amount does not match the booking"},{status:409});
  const {data:p}=await admin.from("vehicle_booking_payments").select("id,amount,status").eq("booking_id",bookingId).eq("provider_order_id",orderId).maybeSingle();
