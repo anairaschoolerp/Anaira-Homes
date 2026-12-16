@@ -135,3 +135,10 @@
  body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
  .public-mobile-menu{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 }
+
+/* Mobile: bottom navigation only; remove top hamburger and list CTA */
+@media(max-width:760px){
+ .public-header-actions{display:none!important}
+ .public-desktop-nav{display:none!important}
+ .public-header{justify-content:flex-start}
+}
