@@ -69,3 +69,16 @@ export async function createAdminPropertyAction(fd:FormData){
  revalidatePath("/");revalidatePath("/search");revalidatePath("/admin");revalidatePath("/admin/properties");
  redirect("/admin/properties?created=1");
 }
+
+export async function reviewVehicleDocumentAction(fd:FormData){
+ const s=await adminClient();const id=String(fd.get("document_id")??"");const status=String(fd.get("status")??"");const reason=String(fd.get("reason")??"").slice(0,500);
+ if(!id||!["pending","verified","rejected","expired"].includes(status))redirect("/admin/vehicles?error=document");
+ const {error}=await s.from("vehicle_documents").update({verification_status:status,verified_by:status==="verified"?String((await s.auth.getClaims()).data?.claims?.sub??""):null,verified_at:status==="verified"?new Date().toISOString():null,rejection_reason:reason||null}).eq("id",id);
+ if(error)redirect("/admin/vehicles?error=document");revalidatePath("/admin/vehicles");redirect("/admin/vehicles?updated=document");
+}
+export async function reviewVehicleAdminAction(fd:FormData){
+ const s=await adminClient();const id=String(fd.get("vehicle_id")??"");const listing=String(fd.get("listing_status")??"pending_review");const verification=String(fd.get("verification_status")??"pending");
+ const insurance=String(fd.get("insurance_status")??"pending");const puc=String(fd.get("puc_status")??"pending");const permit=String(fd.get("permit_status")??"pending");const reason=String(fd.get("reason")??"").slice(0,500);
+ const {error}=await s.rpc("admin_review_vehicle",{p_vehicle_id:id,p_listing_status:listing,p_verification_status:verification,p_insurance_status:insurance,p_puc_status:puc,p_permit_status:permit,p_reason:reason||null});
+ if(error)redirect("/admin/vehicles?error=review");revalidatePath("/admin/vehicles");revalidatePath("/vehicles");redirect("/admin/vehicles?updated=vehicle");
+}
