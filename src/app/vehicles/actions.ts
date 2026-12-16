@@ -2,7 +2,8 @@
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
-function parseIndiaDateTime(value:string){return /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)?new Date(value+":00+05:30"):new Date(value);}\nexport async function requestVehicleBookingAction(fd:FormData){
+function parseIndiaDateTime(value:string){return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)?new Date(value+":00+05:30"):new Date(value);}
+export async function requestVehicleBookingAction(fd:FormData){
  const s=await createClient();if(!s)redirect("/login?error=config");const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/login?next=/vehicles");
  const id=String(fd.get("vehicle_id")??"");const pickup=String(fd.get("pickup_at")??"");const ret=String(fd.get("return_at")??"");const pl=String(fd.get("pickup_location")??"").trim();const rl=String(fd.get("return_location")??"").trim();const note=String(fd.get("customer_note")??"").trim();
  if(!id||!pickup||!ret||!pl||!rl)redirect("/vehicles?error=booking-details");
