@@ -84,3 +84,10 @@ export async function deleteVehicleBlockAction(fd:FormData){
  const {data:vehicles}=await s.from("vehicles").select("id").eq("owner_business_id",b.id);const ids=(vehicles??[]).map(x=>x.id);
  const {error}=await s.from("vehicle_availability").delete().eq("id",id).in("vehicle_id",ids);if(error)redirect("/owner/vehicles/availability?error=delete");revalidatePath("/owner/vehicles/availability");redirect("/owner/vehicles/availability?updated=1");
 }
+
+export async function recordVehicleInspectionAction(fd:FormData){
+ const {s}=await signedIn();const bookingId=val(fd,"booking_id");const type=val(fd,"inspection_type");const odo=Number(val(fd,"odometer_km"));const fuel=val(fd,"fuel_level_percent");const battery=val(fd,"battery_level_percent");const notes=val(fd,"condition_notes");
+ if(!bookingId||!["pickup","return"].includes(type)||!Number.isInteger(odo)||odo<0)redirect("/owner/vehicles/bookings?error=inspection");
+ const {error}=await s.rpc("partner_submit_vehicle_inspection",{p_booking_id:bookingId,p_type:type,p_odometer:odo,p_fuel:fuel?Number(fuel):null,p_battery:battery?Number(battery):null,p_notes:notes||null,p_accessories:[],p_photos:[]});
+ if(error)redirect("/owner/vehicles/bookings?error=inspection");revalidatePath("/owner/vehicles/bookings");revalidatePath("/account");redirect("/owner/vehicles/bookings?updated=inspection");
+}
