@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PublicHeader from "@/components/navigation/public-header";
 import { createClient } from "@/lib/supabase/server";
 
 type SearchParams = Promise<{ location?: string; category?: string; error?: string }>;
@@ -18,7 +19,7 @@ export default async function VehiclesPage({searchParams}:{searchParams:SearchPa
  if(query&&category!=="all") query=query.eq("vehicle_categories.slug",category);
  const {data,error:queryError}=query?await query:{data:[],error:null}; const rows=(queryError?[]:(data??[])) as unknown as Vehicle[];
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL;
- return <main className="search-page"><header className="site-header"><Link className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND A PLACE · RENT A RIDE</small></span></Link><Link className="owner-link" href="/">← Back to home</Link></header>
+ return <main className="search-page"><PublicHeader subtitle="FIND A PLACE · RENT A RIDE"/>
  <section className="search-results-intro"><div className="eyebrow dark"><span/> TWO-WHEELER RENTALS</div><h1>Explore more.<br/><em>Ride the valley.</em></h1><p>Find scooters, motorcycles and electric two-wheelers around Kullu–Manali.</p>
  <form className="results-filter" action="/vehicles" method="get"><input name="location" defaultValue={location} placeholder="City or pickup area" aria-label="Location"/><select name="category" defaultValue={category} aria-label="Vehicle category"><option value="all">All two-wheelers</option><option value="scooters">Scooters</option><option value="motorcycles">Motorcycles</option><option value="electric-scooters">Electric scooters</option><option value="electric-motorcycles">Electric motorcycles</option></select><button>Find a ride →</button></form></section>
  <section className="live-search-results">{error&&<div className="auth-alert">{error==="booking-unavailable"?"Those dates are no longer available. Please choose another period.":error==="booking-dates"?"Please enter a valid pickup and return time.":error==="booking-details"?"Please complete all booking details.":"Unable to submit the booking request."}</div>}<div className="search-count">{rows.length} verified vehicles available</div>
