@@ -53,7 +53,7 @@ Only public Supabase URL and publishable/anon key may use `NEXT_PUBLIC_`. Never 
 - Customer bookings and inspection acknowledgements: `/account`.
 - Vehicle inventory, documents, availability, pricing, bookings, payments, inspections, damage reports and maintenance use separate tables from property inventory.
 - Vehicle publishing is blocked until RC, insurance, PUC, applicable permit, partner and vehicle verification requirements pass.
-- Booking creation checks overlapping bookings and blocked periods inside a serialized database function. Rental price is calculated server-side and stored as a pricing snapshot.
+- Booking creation checks overlapping bookings and blocked periods inside a serialized database function. Rental price is calculated server-side (hourly, six-hour, daily, weekly and monthly rates) and stored as a pricing snapshot. Customer date-time inputs and partner availability blocks are interpreted as India Standard Time.
 - Pickup/return inspections require partner submission and customer acknowledgement.
 
 ### Server-only payment configuration
