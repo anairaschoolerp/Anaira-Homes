@@ -47,13 +47,15 @@ export async function createVehicleAction(fd:FormData){
   const ins=await s.from("vehicle_media").insert({vehicle_id:vehicle.id,storage_path:path,alt_text:title,is_cover:uploaded===0,sort_order:uploaded});
   if(ins.error){await s.storage.from("vehicle-media").remove([path]);continue;}uploaded++;
  }
+ let requiredDocumentsUploaded=0;
  for(const [type,raw] of docs){
   if(!(raw instanceof File)||raw.size===0)continue;
   const ext=raw.type==="application/pdf"?"pdf":raw.type==="image/jpeg"?"jpg":"png";const path=userId+"/"+vehicle.id+"/"+type+"-"+crypto.randomUUID()+"."+ext;
   const up=await s.storage.from("vehicle-documents").upload(path,raw,{contentType:raw.type,upsert:false});if(up.error)continue;
   const ins=await s.from("vehicle_documents").insert({vehicle_id:vehicle.id,document_type:type,storage_path:path,verification_status:"pending"});
-  if(ins.error)await s.storage.from("vehicle-documents").remove([path]);
+  if(ins.error)await s.storage.from("vehicle-documents").remove([path]);else if(type!=="permit")requiredDocumentsUploaded++;
  }
+ if(requiredDocumentsUploaded!==3)redirect("/owner/vehicles/new?error=document-upload");
  revalidatePath("/owner");revalidatePath("/owner/vehicles");revalidatePath("/admin/vehicles");
  redirect("/owner?vehicleSubmitted=1");
 }
