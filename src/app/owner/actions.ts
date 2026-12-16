@@ -8,3 +8,65 @@ export async function saveOwnerBusinessAction(fd:FormData){const {s,userId,email
 export async function createPropertyAction(fd:FormData){const {s,userId}=await signedIn();const title=val(fd,"title");const type=val(fd,"property_type");const locationId=val(fd,"location_id");const rent=Number(val(fd,"rent_amount"));const deposit=Number(val(fd,"security_deposit")||0);const rentPeriod=val(fd,"rent_period");const description=val(fd,"description");const address=val(fd,"address_text");const bedrooms=val(fd,"bedrooms");const bathrooms=val(fd,"bathrooms");const furnishing=val(fd,"furnishing_status");const available=val(fd,"available_from")||null;const amenities=fd.getAll("amenities").map(String).filter(x=>x.length<50);if(title.length<8||!["room","flat","house","pg","sharing"].includes(type)||!locationId||!Number.isFinite(rent)||rent<0||!["day","week","month","year"].includes(rentPeriod))redirect("/owner/properties/new?error=details");const {data:business}=await s.from("owner_businesses").select("id,verification_status").eq("owner_user_id",userId).limit(1).maybeSingle();if(!business)redirect("/owner?error=business");if(business.verification_status==="suspended")redirect("/owner?error=suspended");const {data:category}=await s.from("property_categories").select("id").eq("slug",type).maybeSingle();let categoryId=category?.id;if(!categoryId){const {data:categories}=await s.from("property_categories").select("id,slug,name");categoryId=categories?.find(x=>x.slug===type||x.name.toLowerCase().includes(type))?.id;}if(!categoryId)redirect("/owner/properties/new?error=category");const slug=title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,85)+"-"+crypto.randomUUID().slice(0,8);const {data:property,error}=await s.from("properties").insert({owner_business_id:business.id,category_id:categoryId,location_id:locationId,title,slug,description:description||null,property_type:type,address_text:address||null,rent_amount:rent,rent_period:rentPeriod,security_deposit:deposit,bedrooms:bedrooms?Number(bedrooms):null,bathrooms:bathrooms?Number(bathrooms):null,furnishing_status:furnishing||null,amenities,available_from:available,listing_status:"pending_review",verification_status:"pending",is_featured:false}).select("id,slug").single();if(error||!property)redirect("/owner/properties/new?error=save");const images=fd.getAll("images").filter((f):f is File=>f instanceof File&&f.size>0);if(images.length>8){await s.from("properties").delete().eq("id",property.id);redirect("/owner/properties/new?error=images");}let uploaded=0;for(let i=0;i<images.length;i++){const file=images[i];if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024)continue;const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];const path=userId+"/"+property.id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await s.storage.from("property-media").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)continue;const {error:mediaError}=await s.from("property_media").insert({property_id:property.id,storage_path:path,alt_text:title,is_cover:uploaded===0,sort_order:uploaded});if(mediaError){await s.storage.from("property-media").remove([path]);continue;}uploaded++;}revalidatePath("/owner");revalidatePath("/search");redirect("/owner?created=1");}
 export async function updateEnquiryAction(fd:FormData){const {s,userId}=await signedIn();const id=val(fd,"id");const status=val(fd,"status");const note=val(fd,"owner_note");if(!["NEW","CONTACTED","VISIT_REQUESTED","VISIT_SCHEDULED","VISITED","NEGOTIATION","CONVERTED","CLOSED"].includes(status))redirect("/owner/enquiries?error=status");const {data:row}=await s.from("property_enquiries").select("id").eq("id",id).eq("owner_user_id",userId).maybeSingle();if(!row)redirect("/owner/enquiries?error=notfound");const {error}=await s.from("property_enquiries").update({status,owner_note:note||null}).eq("id",id).eq("owner_user_id",userId);if(error)redirect("/owner/enquiries?error=update");revalidatePath("/owner/enquiries");revalidatePath("/account");redirect("/owner/enquiries?updated=1");}
 export async function updatePropertyAvailabilityAction(fd:FormData){const {s,userId}=await signedIn();const id=val(fd,"id");const status=val(fd,"availability_status");if(!["available","unavailable","rented"].includes(status))redirect("/owner?error=availability");const {data:business}=await s.from("owner_businesses").select("id").eq("owner_user_id",userId).limit(1).maybeSingle();if(!business)redirect("/owner");const {error}=await s.from("properties").update({availability_status:status}).eq("id",id).eq("owner_business_id",business.id);if(error)redirect("/owner?error=availability");revalidatePath("/owner");revalidatePath("/search");revalidatePath("/");redirect("/owner?availability=updated");}
+
+export async function createVehicleAction(fd:FormData){
+ const {s,userId}=await signedIn();
+ const v=(k:string)=>String(fd.get(k)??"").trim();
+ const title=v("title"),brand=v("brand"),model=v("model"),categoryId=v("category_id"),locationId=v("location_id");
+ const rent=Number(v("rent_day")),deposit=Number(v("security_deposit")||0);
+ const fuel=v("fuel_type"),transmission=v("transmission")||null;
+ const business=await s.from("owner_businesses").select("id,verification_status").eq("owner_user_id",userId).maybeSingle();
+ if(!business.data||business.data.verification_status!=="verified")redirect("/owner?error=vehicle-verification");
+ if(title.length<5||!brand||!model||!categoryId||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["petrol","electric","hybrid"].includes(fuel)|| (transmission&&!["automatic","manual"].includes(transmission)))redirect("/owner/vehicles/new?error=details");
+ const [{data:cat},{data:loc}]=await Promise.all([s.from("vehicle_categories").select("id").eq("id",categoryId).eq("is_active",true).maybeSingle(),s.from("locations").select("id").eq("id",locationId).eq("is_active",true).maybeSingle()]);
+ if(!cat||!loc)redirect("/owner/vehicles/new?error=selection");
+ const slug=title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,75)+"-"+crypto.randomUUID().slice(0,8);
+ const {data:vehicle,error}=await s.from("vehicles").insert({
+  owner_business_id:business.data.id,category_id:categoryId,location_id:locationId,title,slug,brand,model,
+  variant:v("variant")||null,manufacture_year:v("manufacture_year")?Number(v("manufacture_year")):null,
+  registration_number:v("registration_number")||null,engine_cc:v("engine_cc")?Number(v("engine_cc")):null,
+  fuel_type:fuel,transmission,colour:v("colour")||null,battery_range_km:v("battery_range_km")?Number(v("battery_range_km")):null,
+  rent_hour:v("rent_hour")?Number(v("rent_hour")):null,rent_six_hours:v("rent_six_hours")?Number(v("rent_six_hours")):null,
+  rent_day:rent,rent_week:v("rent_week")?Number(v("rent_week")):null,rent_month:v("rent_month")?Number(v("rent_month")):null,
+  security_deposit:deposit,included_km_per_day:v("included_km_per_day")?Number(v("included_km_per_day")):null,
+  extra_km_charge:v("extra_km_charge")?Number(v("extra_km_charge")):null,pickup_address:v("pickup_address"),
+  delivery_available:fd.get("delivery_available")==="on",delivery_fee:Number(v("delivery_fee")||0),
+  helmet_count:Number(v("helmet_count")||0),description:v("description")||null,rules:v("rules")||null,
+  listing_status:"pending_review",verification_status:"pending",availability_status:"available"
+ }).select("id").single();
+ if(error||!vehicle)redirect("/owner/vehicles/new?error=save");
+ const images=fd.getAll("images").filter((f):f is File=>f instanceof File&&f.size>0);
+ const docs=[["registration_certificate",fd.get("rc_file")],["insurance",fd.get("insurance_file")],["pollution_certificate",fd.get("puc_file")],["permit",fd.get("permit_file")]] as const;
+ if(images.length>8||docs.some(([,f])=>f instanceof File&&f.size>10*1024*1024))redirect("/owner/vehicles/new?error=files");
+ let uploaded=0;
+ for(const file of images){
+  if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024)continue;
+  const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];const path=userId+"/"+vehicle.id+"/"+crypto.randomUUID()+"."+ext;
+  const up=await s.storage.from("vehicle-media").upload(path,file,{contentType:file.type,upsert:false});if(up.error)continue;
+  const ins=await s.from("vehicle_media").insert({vehicle_id:vehicle.id,storage_path:path,alt_text:title,is_cover:uploaded===0,sort_order:uploaded});
+  if(ins.error){await s.storage.from("vehicle-media").remove([path]);continue;}uploaded++;
+ }
+ for(const [type,raw] of docs){
+  if(!(raw instanceof File)||raw.size===0)continue;
+  if(!["application/pdf","image/jpeg","image/png"].includes(raw.type)||raw.size>10*1024*1024)continue;
+  const ext=raw.type==="application/pdf"?"pdf":raw.type==="image/jpeg"?"jpg":"png";const path=userId+"/"+vehicle.id+"/"+type+"-"+crypto.randomUUID()+"."+ext;
+  const up=await s.storage.from("vehicle-documents").upload(path,raw,{contentType:raw.type,upsert:false});if(up.error)continue;
+  const ins=await s.from("vehicle_documents").insert({vehicle_id:vehicle.id,document_type:type,storage_path:path,verification_status:"pending"});
+  if(ins.error)await s.storage.from("vehicle-documents").remove([path]);
+ }
+ revalidatePath("/owner");revalidatePath("/owner/vehicles");revalidatePath("/admin/vehicles");
+ redirect("/owner?vehicleSubmitted=1");
+}
+export async function updateVehicleAvailabilityAction(fd:FormData){
+ const {s,userId}=await signedIn();const id=val(fd,"vehicle_id");const status=val(fd,"availability_status");
+ if(!["available","unavailable","maintenance"].includes(status))redirect("/owner?error=vehicle-status");
+ const {data:b}=await s.from("owner_businesses").select("id").eq("owner_user_id",userId).maybeSingle();if(!b)redirect("/owner");
+ const {error}=await s.from("vehicles").update({availability_status:status,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_business_id",b.id);
+ if(error)redirect("/owner?error=vehicle-status");revalidatePath("/owner");revalidatePath("/vehicles");redirect("/owner?vehicleUpdated=1");
+}
+export async function reviewVehicleBookingAction(fd:FormData){
+ const {s}=await signedIn();const id=val(fd,"booking_id");const decision=val(fd,"decision");const note=val(fd,"owner_note");
+ if(!["accept","reject"].includes(decision))redirect("/owner/vehicles/bookings?error=decision");
+ const {error}=await s.rpc("partner_review_vehicle_booking",{p_booking_id:id,p_decision:decision,p_note:note||null});
+ if(error)redirect("/owner/vehicles/bookings?error=update");revalidatePath("/owner/vehicles/bookings");revalidatePath("/account");redirect("/owner/vehicles/bookings?updated=1");
+}
