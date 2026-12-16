@@ -13,7 +13,7 @@ function money(v:number|string){return new Intl.NumberFormat("en-IN",{style:"cur
 export default async function VehiclesPage({searchParams}:{searchParams:SearchParams}){
  const params=await searchParams; const location=params.location?.trim()??""; const category=params.category??"all";
  const supabase=await createClient();
- let query=supabase?.from("vehicles").select("id,title,slug,brand,model,fuel_type,rent_day,security_deposit,pickup_address,locations!inner(name),vehicle_categories(name,slug),vehicle_media(storage_path,is_cover,sort_order)").eq("listing_status","published").eq("verification_status","verified").eq("availability_status","available").order("published_at",{ascending:false}).limit(60);
+ let query=supabase?.from("vehicle_public_listings").select("id,title,slug,brand,model,fuel_type,rent_day,security_deposit,pickup_address,locations!inner(name),vehicle_categories(name,slug),vehicle_media(storage_path,is_cover,sort_order)").order("published_at",{ascending:false}).limit(60);
  if(query&&location) query=query.ilike("locations.name",`%${location.replace(/[%_]/g,"")}%`);
  if(query&&category!=="all") query=query.eq("vehicle_categories.slug",category);
  const {data,error}=query?await query:{data:[],error:null}; const rows=(error?[]:(data??[])) as unknown as Vehicle[];
