@@ -20,3 +20,57 @@
 .admin-module-grid a{background:#f6f5ef;border:1px solid #e7e4db;padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#172820}.admin-module-grid a:hover{border-color:#b89a68;background:#fbfaf5}
 .admin-record-list{display:grid;gap:13px}.admin-record{border:1px solid #e3e1d8;padding:18px;background:#fff}.admin-record-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.admin-record-head>div{display:grid;gap:7px;min-width:0}.admin-record-head b{font:18px Georgia,serif;font-weight:400}.admin-record-head small{font-size:10px;color:#788176;overflow-wrap:anywhere}.admin-status{font-size:9px;text-transform:uppercase;letter-spacing:.7px;background:#f0efe8;padding:7px 9px;color:#5d665b;white-space:nowrap}.admin-inline-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap;border-top:1px solid #ebe9e2;margin-top:15px;padding-top:14px}.admin-inline-form label{display:grid;gap:6px;font-size:9px;color:#687366;min-width:130px;flex:1}.admin-inline-form input:not([type=checkbox]),.admin-inline-form select{height:38px;border:1px solid #dcded5;padding:0 9px;background:#fff;color:#26382d;font-size:11px;min-width:0;width:100%}.admin-inline-form .admin-check{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:auto;height:38px}.admin-inline-form button{height:38px;padding:0 14px;border:0;background:#173d31;color:#fff;font-size:10px;font-weight:700;cursor:pointer}.admin-id{font-size:8px!important}.admin-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.admin-compact-list{display:grid;gap:7px;margin-top:22px;border-top:1px solid #e9e6dd;padding-top:14px}.admin-compact-list span{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#34483b}.admin-compact-list small{color:#8a9186}.admin-audit-details{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f5ef;padding:10px;font-size:9px;color:#59665a;margin:5px 0 0}
 @media(max-width:800px){.admin-two-col{grid-template-columns:1fr}.admin-inline-form label{flex:1 1 42%}.admin-record-head{flex-direction:column;gap:10px}}
+
+
+/* ANAIRA HOMES — luxury property detail */
+.lux-property-page{background:#faf9f5;color:#1c3026;min-height:100vh;padding-bottom:0}
+.lux-property-header{border-bottom:1px solid #e9e4d8}
+.lux-property-wrap{width:min(1180px,88%);margin:0 auto}
+.lux-breadcrumb{display:flex;gap:11px;align-items:center;padding:27px 0 25px;color:#8b9188;font-size:10px;letter-spacing:.2px}
+.lux-breadcrumb a{color:#53675a}.lux-breadcrumb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lux-property-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;padding:17px 0 28px}
+.lux-eyebrow,.lux-section-kicker{font-size:9px;letter-spacing:2.1px;font-weight:800;color:#9a7a48}
+.lux-eyebrow{display:flex;align-items:center;gap:9px}.lux-eyebrow>span{height:1px;width:24px;background:#c9a66b}
+.lux-title-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lux-title-row h1{font:400 clamp(34px,4.5vw,55px)/1.06 Georgia,serif;letter-spacing:-1.5px;margin:15px 0 10px;color:#1a3025}
+.lux-verified{display:inline-flex;align-items:center;gap:7px;border:1px solid #d8e2d6;border-radius:30px;padding:7px 11px;color:#42664c;font-size:9px;letter-spacing:.5px}
+.lux-verified i{width:6px;height:6px;background:#5e9566;border-radius:50%}
+.lux-property-heading>div>p{font-size:11px;color:#798177;margin:0}.lux-property-heading>div>p span{color:#c5a16a;padding:0 5px}
+.lux-heading-price{text-align:right;min-width:155px;padding-bottom:3px}.lux-heading-price small{display:block;color:#8c9389;font-size:8px;letter-spacing:1.7px}.lux-heading-price strong{display:block;font:30px Georgia,serif;color:#1d4332;margin:7px 0 2px}.lux-heading-price span{font-size:10px;color:#858c82}
+.lux-gallery{height:440px;display:grid;grid-template-columns:1.55fr 1fr;gap:10px;border-radius:5px;overflow:hidden;background:#e9e6dc}
+.lux-gallery-main,.lux-gallery-thumb{display:block;background-size:cover;background-position:center;position:relative;min-width:0;transition:filter .25s}
+.lux-gallery-main:hover,.lux-gallery-thumb:hover{filter:brightness(.88)}
+.lux-gallery-main:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#14261c66)}
+.lux-gallery-main>span{position:absolute;z-index:1;bottom:20px;left:22px;color:#fff;font-size:8px;letter-spacing:1.7px;border:1px solid #ffffff88;padding:10px 13px}
+.lux-gallery-side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.lux-gallery-thumb{background-color:#e2ded2}.lux-gallery-thumb b{position:absolute;inset:0;display:grid;place-items:center;background:#12291ebd;color:#fff;font-size:11px;letter-spacing:1px}
+.lux-gallery-single{grid-template-columns:1fr;height:400px}.lux-gallery-single .lux-gallery-side{display:none}
+.lux-no-photos{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#e9e7dd,#d7ded4);color:#284333}
+.lux-no-photos span{font-size:9px;letter-spacing:4px;color:#9a7a48}.lux-no-photos b{font:30px Georgia,serif;font-weight:400}.lux-no-photos small{font-size:11px;color:#69776b}
+.lux-property-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:65px;align-items:start;padding:62px 0 85px}
+.lux-property-content h2,.lux-location-card h2{font:400 clamp(28px,3vw,38px)/1.12 Georgia,serif;letter-spacing:-.7px;margin:13px 0 18px;color:#1c3428}
+.lux-property-content h2 em,.lux-location-card h2 em{font-style:normal;color:#a4824e}
+.lux-description{font:15px/1.9 Georgia,serif;color:#657166;max-width:720px;white-space:pre-line}
+.lux-spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #e2dfd5;border-bottom:1px solid #e2dfd5;margin:32px 0 45px}
+.lux-spec-grid>div{padding:18px 12px 18px 0;border-bottom:1px solid #eeece5;display:grid;gap:8px}.lux-spec-grid small{font-size:8px;letter-spacing:1.2px;color:#92988e}.lux-spec-grid b{font-size:12px;font-weight:600;color:#344b3b}
+.lux-detail-section{padding:0 0 38px}.lux-detail-section h2{margin-bottom:20px}
+.lux-amenities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.lux-amenities span{display:flex;align-items:center;gap:10px;color:#59675b;font-size:11px;text-transform:capitalize}
+.lux-amenities i{font-style:normal;color:#a4824e;border:1px solid #e1d8c6;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;font-size:10px}
+.lux-location-card{margin-top:16px;padding:29px;background:#edf0e9;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.lux-location-card h2{font-size:29px}.lux-location-card p{font-size:11px;color:#68766a}.lux-location-card a{display:inline-block;margin-top:8px;color:#8e7041;font-size:9px;font-weight:800;letter-spacing:1px;border-bottom:1px solid #c9a66b;padding-bottom:7px}
+.lux-location-mark{width:68px;height:68px;flex:0 0 68px;border:1px solid #c7b58e;border-radius:50%;display:grid;place-items:center;color:#a4824e;font-size:34px}
+.lux-contact-note{font-size:10px;color:#798378;margin-top:25px}
+.lux-booking-card{position:sticky;top:22px;background:#fff;border:1px solid #e9e5da;padding:27px;box-shadow:0 16px 45px #203b2910}
+.lux-rent-line{display:flex;align-items:baseline;gap:7px;margin:14px 0 21px}.lux-rent-line strong{font:34px Georgia,serif;color:#1d4332}.lux-rent-line span{font-size:10px;color:#81897f}
+.lux-price-divider{height:1px;background:#e9e6dd;margin-bottom:16px}.lux-price-row{display:flex;justify-content:space-between;gap:12px;margin:12px 0;font-size:10px;color:#7c857b}.lux-price-row b{color:#334a3a;font-weight:600;text-align:right}
+.lux-whatsapp-button{display:flex;align-items:center;gap:12px;background:#1e503a;color:#fff;padding:15px 14px;margin:23px 0 15px;box-shadow:0 4px 0 #123a29;transition:transform .2s,background .2s}
+.lux-whatsapp-button:hover{background:#286548;transform:translateY(-2px)}.lux-whatsapp-button>span:first-child{font-size:23px;color:#d8c18e}.lux-whatsapp-button>span:nth-child(2){font-size:10px;font-weight:800;letter-spacing:.6px;flex:1}.lux-whatsapp-button small{display:block;font-size:8px;font-weight:400;letter-spacing:0;color:#d5e0d8;margin-top:5px}.lux-whatsapp-button>b{font-size:17px;color:#d8c18e}
+.lux-no-contact{font-size:10px;line-height:1.6;color:#8c6740;background:#f8f2e7;padding:12px;margin:18px 0}
+.lux-enquiry-form{display:grid;gap:13px;margin-top:20px;padding-top:19px;border-top:1px solid #e9e6dd}
+.lux-enquiry-form label{display:grid;gap:7px;color:#677366;font-size:9px;font-weight:700}.lux-enquiry-form input,.lux-enquiry-form textarea{width:100%;border:1px solid #dedfd6;background:#fcfbf8;padding:11px;color:#24392c;font:11px Arial;outline:none}.lux-enquiry-form input:focus,.lux-enquiry-form textarea:focus{border-color:#b99a66}.lux-enquiry-form button{height:45px;border:0;background:#c9a66b;color:#1d3024;font-size:9px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.lux-login-enquiry{display:block;text-align:center;padding:13px;border:1px solid #d9d6ca;color:#365342;font-size:10px;font-weight:700;margin-top:15px}
+.lux-safety-note{font-size:9px;line-height:1.7;color:#92988e;margin:17px 0 0}
+.lux-mobile-actions{display:none}
+@media(max-width:900px){.lux-property-wrap{width:92%}.lux-gallery{height:350px}.lux-property-layout{grid-template-columns:minmax(0,1fr) 300px;gap:28px}.lux-booking-card{padding:21px}}
+@media(max-width:680px){.lux-property-wrap{width:90%}.lux-breadcrumb{padding:20px 0;font-size:9px}.lux-property-heading{align-items:flex-start;flex-direction:column;gap:15px;padding-bottom:20px}.lux-title-row{gap:9px}.lux-title-row h1{font-size:37px;margin:12px 0 8px}.lux-verified{font-size:8px}.lux-heading-price{text-align:left;display:flex;align-items:baseline;gap:8px}.lux-heading-price small{font-size:7px}.lux-heading-price strong{font-size:24px;margin:0}.lux-heading-price span{font-size:9px}.lux-gallery{height:290px;grid-template-columns:1fr;grid-template-rows:1fr 78px;gap:7px}.lux-gallery-side{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;gap:7px}.lux-gallery-main>span{bottom:12px;left:13px}.lux-gallery-single{height:260px;grid-template-rows:1fr}.lux-property-layout{grid-template-columns:1fr;gap:30px;padding:38px 0 45px}.lux-property-content h2{font-size:31px}.lux-description{font-size:14px}.lux-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:24px 0 35px}.lux-spec-grid>div{padding:14px 8px 14px 0}.lux-location-card{padding:22px}.lux-location-card h2{font-size:25px}.lux-location-mark{width:48px;height:48px;flex-basis:48px;font-size:26px}.lux-booking-card{position:static;padding:22px}.lux-mobile-actions{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:1.2fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#faf9f5f2;backdrop-filter:blur(14px);border-top:1px solid #e4e0d5}.lux-mobile-actions a{display:grid;place-items:center;min-height:45px;background:#fff;border:1px solid #d9d6ca;color:#294434;font-size:11px;font-weight:800}.lux-mobile-actions .lux-mobile-wa{background:#1e503a;border-color:#1e503a;color:#fff}.lux-property-page .footer{padding-bottom:82px}}
