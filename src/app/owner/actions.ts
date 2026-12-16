@@ -16,7 +16,7 @@ export async function createVehicleAction(fd:FormData){
  const rent=Number(v("rent_day")),deposit=Number(v("security_deposit")||0);
  const fuel=v("fuel_type"),transmission=v("transmission")||null;
  const images=fd.getAll("images").filter((f):f is File=>f instanceof File&&f.size>0);
- const docs=[["registration_certificate",fd.get("rc_file")],["insurance",fd.get("insurance_file")],["pollution_certificate",fd.get("puc_file")],["permit",fd.get("permit_file")]] as const;
+ const docs=[["registration_certificate",fd.get("rc_file"),v("rc_valid_until")],["insurance",fd.get("insurance_file"),v("insurance_valid_until")],["pollution_certificate",fd.get("puc_file"),v("puc_valid_until")],["permit",fd.get("permit_file"),v("permit_valid_until")]] as const;
  const requiredDocs=docs.slice(0,3);
  if(images.length>8||images.some(f=>!["image/jpeg","image/png","image/webp","image/avif"].includes(f.type)||f.size>10*1024*1024))redirect("/owner/vehicles/new?error=files");
  if(requiredDocs.some(([,f])=>!(f instanceof File)||f.size===0||f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))||docs.slice(3).some(([,f])=>f instanceof File&&f.size>0&&(f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))))redirect("/owner/vehicles/new?error=documents");
@@ -48,11 +48,11 @@ export async function createVehicleAction(fd:FormData){
   if(ins.error){await s.storage.from("vehicle-media").remove([path]);continue;}uploaded++;
  }
  let requiredDocumentsUploaded=0;
- for(const [type,raw] of docs){
+ for(const [type,raw,validUntil] of docs){
   if(!(raw instanceof File)||raw.size===0)continue;
   const ext=raw.type==="application/pdf"?"pdf":raw.type==="image/jpeg"?"jpg":"png";const path=userId+"/"+vehicle.id+"/"+type+"-"+crypto.randomUUID()+"."+ext;
   const up=await s.storage.from("vehicle-documents").upload(path,raw,{contentType:raw.type,upsert:false});if(up.error)continue;
-  const ins=await s.from("vehicle_documents").insert({vehicle_id:vehicle.id,document_type:type,storage_path:path,verification_status:"pending"});
+  const ins=await s.from("vehicle_documents").insert({vehicle_id:vehicle.id,document_type:type,storage_path:path,verification_status:"pending",valid_until:validUntil||null});
   if(ins.error)await s.storage.from("vehicle-documents").remove([path]);else if(type!=="permit")requiredDocumentsUploaded++;
  }
  if(requiredDocumentsUploaded!==3)redirect("/owner/vehicles/new?error=document-upload");
