@@ -120,6 +120,8 @@ export default async function HomeExperience() {
         <div className={styles.heroIndex}>01 <span>/</span> 05</div>
       </section>
 
+      <section className={styles.rentalChooser} aria-label="Choose a rental service"><div className={styles.rentalChooserHead}><div><div className={styles.eyebrow}>ONE MARKETPLACE · TWO WAYS TO RENT <i/></div><h2>Find a place. <em>Rent a ride.</em></h2></div><p>Discover a place to stay or a two-wheeler to explore the valley. One ANAIRA HOMES account for your rentals.</p></div><div className={styles.rentalChooserGrid}><Link className={styles.rentalChooserCard} href="/search"><span>01 / STAY RENTALS</span><i>⌂</i><div><h3>Find a stay</h3><p>Rooms, flats, houses, PG accommodation and shared spaces.</p></div><b>Explore homes ↗</b></Link><Link className={styles.rentalChooserCard} href="/vehicles"><span>02 / BIKE & SCOOTER RENTALS</span><i>↗</i><div><h3>Rent a bike or scooty</h3><p>Discover scooters, motorcycles and electric two-wheelers.</p></div><b>Explore rides ↗</b></Link></div></section>
+
       <div className={styles.promise}>
         <div><b>Clear property details</b><span>Know the rent and essentials upfront</span></div>
         <div><b>Direct connections</b><span>Enquire with owners and dealers</span></div>
