@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PublicHeader from "@/components/navigation/public-header";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createPropertyEnquiryAction } from "@/app/auth/actions";
@@ -47,7 +48,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   const whatsappUrl=phone?"https://wa.me/"+phone+"?text="+encodeURIComponent(message):"";
   const mapsQuery=[property.address_text,location].filter(Boolean).join(", ");
   return <main className="lux-property-page">
-    <header className="site-header lux-property-header"><Link className="brand" href="/"><span className="brand-mark">A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><Link className="owner-link" href="/search">← Browse homes</Link></header>
+    <PublicHeader subtitle="PROPERTY COLLECTION"/>
     <div className="lux-property-wrap">
       <nav className="lux-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/search">Properties</Link><span>/</span><span>{property.title}</span></nav>
       <section className="lux-property-heading">
