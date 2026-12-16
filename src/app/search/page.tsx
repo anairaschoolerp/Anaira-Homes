@@ -35,7 +35,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const properties = (error ? [] : (data ?? [])) as unknown as Property[];
 
   return (
-    <main className="search-page">
+    <main className="search-page explore-page">
       <PublicHeader subtitle="PROPERTY DISCOVERY"/>
       <section className="search-results-intro"><div className="eyebrow dark"><span/> PROPERTY DISCOVERY</div><h1>Find your next<br/><em>place to call home.</em></h1><p>{location ? <>Showing available homes around <b>{location}</b>.</> : "Explore verified rental properties in Kullu–Manali."}</p>
         <form className="results-filter" action="/search" method="get"><input name="location" aria-label="Location" defaultValue={location} placeholder="City or locality"/><select name="type" aria-label="Property type" defaultValue={type}><option value="any">Any property</option><option value="room">Room</option><option value="flat">Flat / Apartment</option><option value="house">House / Cottage</option><option value="pg">PG</option><option value="sharing">Shared accommodation</option></select><button type="submit">Update search →</button></form>
