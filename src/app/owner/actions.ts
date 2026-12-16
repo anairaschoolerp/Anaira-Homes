@@ -20,6 +20,7 @@ export async function createVehicleAction(fd:FormData){
  const requiredDocs=docs.slice(0,3);
  if(images.length>8||images.some(f=>!["image/jpeg","image/png","image/webp","image/avif"].includes(f.type)||f.size>10*1024*1024))redirect("/owner/vehicles/new?error=files");
  if(requiredDocs.some(([,f])=>!(f instanceof File)||f.size===0||f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))||docs.slice(3).some(([,f])=>f instanceof File&&f.size>0&&(f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))))redirect("/owner/vehicles/new?error=documents");
+ const today=new Date().toISOString().slice(0,10);if(!v("insurance_valid_until")||v("insurance_valid_until")<today||!v("puc_valid_until")||v("puc_valid_until")<today||(fd.get("permit_file") instanceof File&&(fd.get("permit_file") as File).size>0&&(!v("permit_valid_until")||v("permit_valid_until")<today)))redirect("/owner/vehicles/new?error=expiry");
  const business=await s.from("owner_businesses").select("id,verification_status").eq("owner_user_id",userId).maybeSingle();
  if(!business.data||business.data.verification_status!=="verified")redirect("/owner?error=vehicle-verification");
  if(title.length<5||!brand||!model||!categoryId||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["petrol","electric","hybrid"].includes(fuel)|| (transmission&&!["automatic","manual"].includes(transmission)))redirect("/owner/vehicles/new?error=details");
