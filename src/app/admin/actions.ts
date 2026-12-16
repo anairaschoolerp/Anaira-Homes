@@ -82,3 +82,10 @@ export async function reviewVehicleAdminAction(fd:FormData){
  const {error}=await s.rpc("admin_review_vehicle",{p_vehicle_id:id,p_listing_status:listing,p_verification_status:verification,p_insurance_status:insurance,p_puc_status:puc,p_permit_status:permit,p_reason:reason||null});
  if(error)redirect("/admin/vehicles?error=review");revalidatePath("/admin/vehicles");revalidatePath("/vehicles");redirect("/admin/vehicles?updated=vehicle");
 }
+
+export async function reviewVehicleDamageAction(fd:FormData){
+ const s=await adminClient();const id=String(fd.get("damage_id")??"");const status=String(fd.get("status")??"");const note=String(fd.get("resolution_note")??"").slice(0,1000);
+ if(!id||!["reported","under_review","accepted","rejected","resolved"].includes(status))redirect("/admin/vehicles?error=damage");
+ const {error}=await s.from("vehicle_damage_reports").update({status,resolution_note:note||null,resolved_at:["resolved","accepted","rejected"].includes(status)?new Date().toISOString():null}).eq("id",id);
+ if(error)redirect("/admin/vehicles?error=damage");revalidatePath("/admin/vehicles");redirect("/admin/vehicles?updated=damage");
+}
