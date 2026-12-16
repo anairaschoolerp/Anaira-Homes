@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PublicHeader from "@/components/navigation/public-header";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./home-experience.module.css";
 
@@ -42,11 +43,7 @@ export default async function HomeExperience(){
   const picks=featured.length?featured:recent.slice(0,6);
   const hero=picks[0];const heroImage=hero?photoFor(hero):null;
   return <main className={styles.page}>
-    <header className={styles.header}>
-      <Link className={styles.brand} href="/" aria-label="ANAIRA HOMES home"><span className={styles.brandMark}>A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link>
-      <nav className={styles.nav}><Link href="/search">Explore</Link><Link href="/vehicles">Vehicle Rental</Link>{signedIn?<Link href="/account">My account</Link>:<Link href="/login">Sign in</Link>}</nav>
-      <Link className={styles.headerCta} href={signedIn?"/owner":"/signup?mode=owner"}>List your property ↗</Link>
-    </header>
+    <PublicHeader subtitle="FIND YOUR PLACE · RENT A RIDE"/>
     <section className={styles.hero}>
       <div className={styles.heroCopy}>
         <div className={styles.kicker}><i/> THE KULLU–MANALI COLLECTION</div>
@@ -75,6 +72,6 @@ export default async function HomeExperience(){
     <section className={styles.locations}><div><small>EXPLORE THE VALLEY</small><h2>Find your<br/><em>neighbourhood.</em></h2></div><div className={styles.placeLinks}>{["Manali","Kullu","Bhuntar","Naggar","Kasol"].map((name,i)=><Link href={"/search?location="+name} key={name}><span>0{i+1}</span>{name}<b>↗</b></Link>)}</div></section>
     <section className={styles.owner}><div><small>FOR OWNERS & DEALERS</small><h2>Have a home to <em>share?</em></h2><p>List your property, manage enquiries and connect with people looking for a place to stay.</p></div><Link href={signedIn?"/owner":"/signup?mode=owner"}>List your property <b>↗</b></Link></section>
     <footer className={styles.footer}><Link className={styles.brand} href="/"><span className={styles.brandMark}>A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><span>© {new Date().getFullYear()} ANAIRA HOMES · KULLU–MANALI</span><Link href="/admin/login">Admin ↗</Link></footer>
-    <nav className={styles.mobileNav}><Link href="/">⌂<small>Home</small></Link><Link href="/search">⌕<small>Explore</small></Link><Link href="/vehicles">⌁<small>Vehicle</small></Link><Link href="/account">◯<small>Account</small></Link></nav>
+
   </main>;
 }
