@@ -10,6 +10,7 @@ const money=(value:number|string)=>new Intl.NumberFormat("en-IN",{style:"currenc
 export default async function VehiclesPage({searchParams}:{searchParams:SearchParams}){
  const p=await searchParams,location=p.location?.trim()??"",category=p.category??"all",sort=p.sort??"recommended",maxPrice=p.max_price??"",error=p.error;
  const supabase=await createClient();
+ if(!supabase){const site=await getPublicSiteSettings();return <main className="search-page vehicles-page"><PublicHeader subtitle="FIND A PLACE · RENT A RIDE" navigation={site.navigation} contactPhone1={site.contact_phone_1} contactPhone2={site.contact_phone_2} locationLabel={site.location_label}/><div className="empty-results"><h2>Vehicle search is temporarily unavailable.</h2><p>Please try again shortly.</p></div></main>;}
  const [{data:categories},{data,error:queryError}]=await Promise.all([
   supabase.from("vehicle_categories").select("id,name,slug").eq("is_active",true).order("sort_order"),
   (async()=>{let q=supabase.from("vehicle_public_listings").select("id,title,slug,brand,model,fuel_type,rent_day,security_deposit,pickup_address,locations!inner(name),vehicle_categories!inner(name,slug)").limit(60);
