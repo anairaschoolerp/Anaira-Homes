@@ -306,3 +306,10 @@
  .public-notify{width:28px}
  .public-list-cta{font-size:7px;padding:9px 7px}
 }
+
+.public-contact-strip{min-height:36px;padding:7px 5%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#073d2b;color:#f8f5e9;font-size:10px;letter-spacing:.15px}
+.public-contact-strip>div{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.public-contact-strip a{color:#f4d78b;font-weight:700;white-space:nowrap}
+.public-contact-strip a:hover{color:#fff}
+@media(max-width:600px){.public-contact-strip{padding:6px 3%;font-size:8px;gap:6px;min-height:32px}.public-contact-strip>div{gap:9px}.public-contact-strip a{font-size:8px}}
+@media(max-width:360px){.public-contact-strip{flex-wrap:wrap;justify-content:center}.public-contact-strip>span{width:100%;text-align:center}.public-contact-strip>div{justify-content:center;width:100%}}
