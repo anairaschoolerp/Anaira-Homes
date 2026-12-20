@@ -271,3 +271,38 @@
 @media(max-width:760px){.public-notify{width:30px;height:36px}.public-notify svg{width:21px;height:21px}}
 
 .search-preference-note{display:inline-block!important;margin-top:9px!important;padding:8px 11px;background:#ffffff18;border:1px solid #ffffff35;color:#f0e6cf!important;font-size:10px!important;line-height:1.5}
+
+
+/* ANAIRA HOMES: Super Admin managed public chrome */
+.home-contact-strip{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.public-header{gap:clamp(10px,1.5vw,22px)}
+.public-desktop-nav{gap:clamp(10px,1.7vw,24px)}
+.public-header-actions{flex-shrink:0}
+.admin-setting-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.admin-setting-switches .admin-check{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e5e0d5;background:#fbfaf6;font-size:12px;color:#33483a}
+.admin-setting-switches input,.admin-record .admin-check input{width:18px;height:18px;accent-color:#173d31}
+.admin-save-settings{position:sticky;bottom:12px;z-index:4;width:100%;min-height:54px;border:0;background:linear-gradient(135deg,#173d31,#285640);color:#fff;font-size:13px;font-weight:800;letter-spacing:.3px;cursor:pointer;box-shadow:0 10px 25px #173d3130}
+.admin-panel hr{border:0;border-top:1px solid #e8e3d8;margin:28px 0}
+.admin-panel .admin-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.admin-panel textarea{width:100%;min-height:70px;border:1px solid #dcded5;padding:12px;font:13px Arial;color:#172820}
+.admin-panel .admin-two-col label{display:grid;gap:8px;font-size:10px;font-weight:700;color:#58645a}
+.admin-panel .admin-two-col input{width:100%;height:44px;border:1px solid #dcded5;padding:0 12px;font:13px Arial}
+@media(max-width:760px){
+ .home-contact-strip{gap:8px}
+ .public-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .public-desktop-nav{display:none!important}
+ .public-header{height:68px;padding:0 4%}
+ .public-brand{font-size:12px;letter-spacing:1.2px}
+ .public-brand-mark{width:34px;height:34px;font-size:20px}
+ .public-list-cta{padding:10px 9px;font-size:8px}
+ .admin-setting-switches{grid-template-columns:1fr}
+ .admin-panel .admin-two-col{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+ .topStrip{font-size:8px}
+ .topStrip>div{gap:7px}
+ .topStrip>div a{font-size:8px}
+ .public-header-actions{gap:6px}
+ .public-notify{width:28px}
+ .public-list-cta{font-size:7px;padding:9px 7px}
+}
