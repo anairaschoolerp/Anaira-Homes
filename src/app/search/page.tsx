@@ -2,7 +2,7 @@ import Link from "next/link";
 import PublicHeader from "@/components/navigation/public-header";
 import { createClient } from "@/lib/supabase/server";
 
-type SearchParams = Promise<{ location?: string; type?: string }>;
+type SearchParams = Promise<{ location?: string; type?: string; checkin?: string; checkout?: string; guests?: string }>;
 type Property = {
   id: string; title: string; slug: string; description: string | null;
   property_type: string; rent_amount: number | string; rent_period: string;
@@ -20,6 +20,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const params = await searchParams;
   const location = params.location?.trim() || "";
   const type = params.type || "any";
+  const checkin = /^\\d{4}-\\d{2}-\\d{2}$/.test(params.checkin ?? "") ? params.checkin! : "";
+  const checkout = /^\\d{4}-\\d{2}-\\d{2}$/.test(params.checkout ?? "") ? params.checkout! : "";
+  const guests = ["1","2","3","4","5"].includes(params.guests ?? "") ? params.guests! : "";
   const supabase = await createClient();
   let query = supabase?.from("properties")
     .select("id,title,slug,description,property_type,rent_amount,rent_period,bedrooms,bathrooms,locations!inner(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)")
@@ -38,7 +41,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     <main className="search-page explore-page">
       <PublicHeader subtitle="PROPERTY DISCOVERY"/>
       <section className="search-results-intro"><div className="eyebrow dark"><span/> PROPERTY DISCOVERY</div><h1>Find your next<br/><em>place to call home.</em></h1><p>{location ? <>Showing available homes around <b>{location}</b>.</> : "Explore verified rental properties in Kullu–Manali."}</p>
-        <form className="results-filter" action="/search" method="get"><input name="location" aria-label="Location" defaultValue={location} placeholder="City or locality"/><select name="type" aria-label="Property type" defaultValue={type}><option value="any">Any property</option><option value="room">Room</option><option value="flat">Flat / Apartment</option><option value="house">House / Cottage</option><option value="pg">PG</option><option value="sharing">Shared accommodation</option></select><button type="submit">Update search →</button></form>
+        {(checkin || checkout || guests) && <p className="search-preference-note">Your request: {checkin || "Flexible move-in"}{checkout ? " – " + checkout : ""}{guests ? " · " + (guests === "5" ? "5+ guests" : guests + (guests === "1" ? " guest" : " guests")) : ""}. Final stay availability is confirmed with the property owner.</p>}
+        <form className="results-filter" action="/search" method="get"><input type="hidden" name="checkin" value={checkin}/><input type="hidden" name="checkout" value={checkout}/><input type="hidden" name="guests" value={guests}/><input name="location" aria-label="Location" defaultValue={location} placeholder="City or locality"/><select name="type" aria-label="Property type" defaultValue={type}><option value="any">Any property</option><option value="room">Room</option><option value="flat">Flat / Apartment</option><option value="house">House / Cottage</option><option value="pg">PG</option><option value="sharing">Shared accommodation</option></select><button type="submit">Update search →</button></form>
       </section>
       <section className="live-search-results">
         <div className="search-count">{properties.length} verified {properties.length === 1 ? "property" : "properties"} available</div>
