@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PublicHeader from "@/components/navigation/public-header";
+import {getPublicSiteSettings} from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createPropertyEnquiryAction } from "@/app/auth/actions";
@@ -47,8 +48,9 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   ].join("\n");
   const whatsappUrl=phone?"https://wa.me/"+phone+"?text="+encodeURIComponent(message):"";
   const mapsQuery=[property.address_text,location].filter(Boolean).join(", ");
+  const site=await getPublicSiteSettings();
   return <main className="lux-property-page">
-    <PublicHeader subtitle="PROPERTY COLLECTION"/>
+    <PublicHeader subtitle="PROPERTY COLLECTION" navigation={site.navigation} contactPhone1={site.contact_phone_1} contactPhone2={site.contact_phone_2} locationLabel={site.location_label}/>
     <div className="lux-property-wrap">
       <nav className="lux-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/search">Properties</Link><span>/</span><span>{property.title}</span></nav>
       <section className="lux-property-heading">
