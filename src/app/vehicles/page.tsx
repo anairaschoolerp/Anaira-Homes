@@ -14,10 +14,12 @@ function money(v:number|string){return new Intl.NumberFormat("en-IN",{style:"cur
 export default async function VehiclesPage({searchParams}:{searchParams:SearchParams}){
  const params=await searchParams; const location=params.location?.trim()??""; const category=params.category??"all"; const error=params.error;
  const supabase=await createClient();
- let query=supabase?.from("vehicle_public_listings").select("id,title,slug,brand,model,fuel_type,rent_day,security_deposit,pickup_address,locations!inner(name),vehicle_categories(name,slug),vehicle_media(storage_path,is_cover,sort_order)").order("published_at",{ascending:false}).limit(60);
+ let query=supabase?.from("vehicle_public_listings").select("id,title,slug,brand,model,fuel_type,rent_day,security_deposit,pickup_address,locations!inner(name),vehicle_categories(name,slug)").order("published_at",{ascending:false}).limit(60);
  if(query&&location) query=query.ilike("locations.name",`%${location.replace(/[%_]/g,"")}%`);
  if(query&&category!=="all") query=query.eq("vehicle_categories.slug",category);
- const {data,error:queryError}=query?await query:{data:[],error:null}; const rows=(queryError?[]:(data??[])) as unknown as Vehicle[];
+ const {data,error:queryError}=query?await query:{data:[],error:null}; const vehicleRows=(queryError?[]:(data??[])) as unknown as Vehicle[];
+ const ids=vehicleRows.map(v=>v.id);const {data:mediaRows}=supabase&&ids.length?await supabase.from("vehicle_media").select("vehicle_id,storage_path,is_cover,sort_order").in("vehicle_id",ids):{data:[]};
+ const rows=vehicleRows.map(v=>({...v,vehicle_media:(mediaRows??[]).filter(m=>m.vehicle_id===v.id)}));
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL;
  return <main className="search-page vehicles-page"><PublicHeader subtitle="FIND A PLACE · RENT A RIDE"/>
  <section className="search-results-intro"><div className="eyebrow dark"><span/> TWO-WHEELER RENTALS</div><h1>Explore more.<br/><em>Ride the valley.</em></h1><p>Find scooters, motorcycles and electric two-wheelers around Kullu–Manali.</p>
