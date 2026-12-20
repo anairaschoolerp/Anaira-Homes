@@ -2,7 +2,7 @@ import AdminMobileNav from "@/components/admin/AdminMobileNav";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {createCategoryAction,createLocationAction,savePublicSiteSettingsAction} from "@/app/admin/actions";
+import {createCategoryAction,createLocationAction,savePublicSiteSettingsAction,createVehicleCategoryAction} from "@/app/admin/actions";
 export const dynamic="force-dynamic";
 const defaults:any={
  brand_name:"ANAIRA HOMES",subtitle:"RENT · STAY · RIDE · EXPLORE",location_label:"Kullu – Manali | Himachal Pradesh",
@@ -19,10 +19,11 @@ const switches:[string,string][]=[["show_property_search","Property search"],["s
 export default async function SettingsPage({searchParams}:{searchParams:Promise<{updated?:string;error?:string}>}){
  const p=await searchParams;const s=await createClient();if(!s)redirect("/admin/login");const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/admin/login");
  const {data:r}=await s.from("user_roles").select("role").eq("user_id",String(c.claims.sub)).maybeSingle();if(!r||r.role!=="super_admin")redirect("/admin/login");
- const [{data:locations},{data:cats},{data:site}]=await Promise.all([
+ const [{data:locations},{data:cats},{data:site},{data:vehicleCats}]=await Promise.all([
   s.from("locations").select("id,name,slug,level,is_active").order("level").order("name"),
   s.from("property_categories").select("id,name,slug,is_active,sort_order").order("sort_order"),
-  s.from("site_settings").select("settings").eq("setting_key","public_site").maybeSingle()
+  s.from("site_settings").select("settings").eq("setting_key","public_site").maybeSingle(),
+  s.from("vehicle_categories").select("id,name,slug,vehicle_class,is_active,sort_order").order("sort_order")
  ]);
  const v={...defaults,...(site?.settings??{})};const nav=Array.isArray(v.navigation)?v.navigation:defaults.navigation;
  return <main className="admin-shell"><aside className="admin-sidebar"><Link href="/admin" className="admin-logo">ANAIRA <b>HOMES</b><small>CONTROL CENTRE</small></Link><Link href="/admin">← Dashboard</Link><Link href="/admin/properties">Property moderation</Link><Link href="/admin/vehicles">Vehicle management</Link><Link href="/admin/owners">Owner verification</Link><Link href="/admin/users">Customers & users</Link><Link href="/admin/enquiries">Property enquiries</Link><Link className="admin-nav-active" href="/admin/settings">Website & marketplace settings</Link><Link href="/admin/audit">Audit log</Link></aside>
@@ -41,6 +42,6 @@ export default async function SettingsPage({searchParams}:{searchParams:Promise<
  <button type="submit" className="admin-save-settings">Save all website settings</button>
  </form>
  <div className="admin-two-col" style={{marginTop:22}}><div className="admin-panel" id="add-location"><span className="auth-kicker">05 / MARKETPLACE DATA</span><h2>Locations</h2><p>Build the India → State → District → City → Locality hierarchy. Add one level at a time.</p><form action={createLocationAction} className="auth-form"><label>Name<input name="name" required minLength={2}/></label><label>URL slug<input name="slug" required pattern="[a-z0-9-]+"/></label><label>Location type<select name="level" defaultValue="state"><option value="state">State</option><option value="district">District</option><option value="city">City / Town</option><option value="locality">Locality / Area</option><option value="country">Country</option></select></label><label>Parent location<select name="parent_id" defaultValue=""><option value="">No parent (country only)</option>{locations?.map(x=><option value={x.id} key={x.id}>{x.name} — {x.level.toUpperCase()}</option>)}</select></label><button type="submit">＋ Add location</button></form><div className="admin-compact-list">{locations?.map(x=><span key={x.id}>{x.name} <small>{x.level}</small></span>)}</div></div>
- <div className="admin-panel"><span className="auth-kicker">06 / PROPERTY DATA</span><h2>Property categories</h2><p>Categories power listing forms and property search filters.</p><form action={createCategoryAction} className="auth-form"><label>Category name<input name="name" required minLength={2}/></label><label>URL slug<input name="slug" required pattern="[a-z0-9-]+"/></label><label>Description<input name="description"/></label><button type="submit">Add category</button></form><div className="admin-compact-list">{cats?.map(x=><span key={x.id}>{x.name} <small>{x.slug}</small></span>)}</div></div></div>
+ <div className="admin-panel"><span className="auth-kicker">06 / PROPERTY DATA</span><h2>Property categories</h2><p>Categories power listing forms and property search filters.</p><form action={createCategoryAction} className="auth-form"><label>Category name<input name="name" required minLength={2}/></label><label>URL slug<input name="slug" required pattern="[a-z0-9-]+"/></label><label>Description<input name="description"/></label><button type="submit">Add category</button></form><div className="admin-compact-list">{cats?.map(x=><span key={x.id}>{x.name} <small>{x.slug}</small></span>)}</div></div><div className="admin-panel"><span className="auth-kicker">07 / VEHICLE DATA</span><h2>Vehicle categories</h2><p>Control scooter, motorcycle and electric vehicle filters shown in the ride marketplace.</p><form action={createVehicleCategoryAction} className="auth-form"><label>Category name<input name="name" required minLength={2}/></label><label>URL slug<input name="slug" required pattern="[a-z0-9-]+"/></label><label>Vehicle class<select name="vehicle_class" defaultValue="scooter"><option value="scooter">Scooter</option><option value="motorcycle">Motorcycle</option><option value="electric_scooter">Electric scooter</option><option value="electric_motorcycle">Electric motorcycle</option></select></label><button type="submit">Add vehicle category</button></form><div className="admin-compact-list">{vehicleCats?.map(x=><span key={x.id}>{x.name} <small>{x.vehicle_class} · {x.is_active?"Active":"Inactive"}</small></span>)}</div></div></div>
  </section><AdminMobileNav/></main>;
 }
