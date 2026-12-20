@@ -20,8 +20,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const params = await searchParams;
   const location = params.location?.trim() || "";
   const type = params.type || "any";
-  const checkin = /^\\d{4}-\\d{2}-\\d{2}$/.test(params.checkin ?? "") ? params.checkin! : "";
-  const checkout = /^\\d{4}-\\d{2}-\\d{2}$/.test(params.checkout ?? "") ? params.checkout! : "";
+  const checkin = /^\d{4}-\d{2}-\d{2}$/.test(params.checkin ?? "") ? params.checkin! : "";
+  const checkout = /^\d{4}-\d{2}-\d{2}$/.test(params.checkout ?? "") ? params.checkout! : "";
   const guests = ["1","2","3","4","5"].includes(params.guests ?? "") ? params.guests! : "";
   const supabase = await createClient();
   let query = supabase?.from("properties")
