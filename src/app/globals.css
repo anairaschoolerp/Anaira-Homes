@@ -262,3 +262,10 @@
  .admin-mobile-nav a.active span{color:#a17d43}
  body:has(.admin-mobile-nav){padding-bottom:0!important}
 }
+
+
+/* ANAIRA HOMES header notification control */
+.public-notify{position:relative;width:36px;height:38px;display:grid;place-items:center;color:#142b20;border:0;background:transparent}
+.public-notify svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.public-notify i{position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#d83232;border:1.5px solid #fbfaf6}
+@media(max-width:760px){.public-notify{width:30px;height:36px}.public-notify svg{width:21px;height:21px}}
