@@ -3,75 +3,25 @@ import PublicHeader from "@/components/navigation/public-header";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./home-experience.module.css";
 
-type Property = {
-  id:string; title:string; slug:string; property_type:string; rent_amount:number|string; rent_period:string;
-  bedrooms:number|null; bathrooms:number|null; is_featured?:boolean; room_configuration?:string|null;
-  locations:{name:string;slug:string}|null; property_categories:{name:string}|null;
-  property_media:{storage_path:string;is_cover:boolean;sort_order:number}[];
-};
-const money=(value:number|string)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value));
-async function getProperties(featuredOnly=false):Promise<Property[]>{
-  const supabase=await createClient(); if(!supabase)return [];
-  let query=supabase.from("properties").select("id,title,slug,property_type,rent_amount,rent_period,bedrooms,bathrooms,is_featured,room_configuration,locations(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)").eq("listing_status","published").eq("verification_status","verified").eq("availability_status","available");
-  if(featuredOnly)query=query.eq("is_featured",true);
-  const {data,error}=await query.order("published_at",{ascending:false}).limit(10);
-  return error||!data?[]:data as unknown as Property[];
-}
-function photoFor(property:Property){
-  const media=[...(property.property_media??[])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order)[0];
-  const root=process.env.NEXT_PUBLIC_SUPABASE_URL;
-  return media&&root?root+"/storage/v1/object/public/property-media/"+media.storage_path.split("/").map(encodeURIComponent).join("/"):null;
-}
-function PropertyCard({property,index}:{property:Property;index:number}){
-  const image=photoFor(property);
-  return <Link href={"/properties/"+property.slug} className={styles.card}>
-    <div className={styles.cardImage} style={image?{backgroundImage:"linear-gradient(180deg,transparent 45%,#0c2119a8),url("+JSON.stringify(image)+")"}:undefined}>
-      {!image&&<span className={styles.noPhoto}>ANAIRA HOMES</span>}
-      <span className={styles.cardType}>{property.property_categories?.name??property.property_type}</span>
-      {property.is_featured&&<span className={styles.cardFeatured}>FEATURED</span>}
-      <b className={styles.cardIndex}>0{index+1}</b>
-    </div>
-    <div className={styles.cardBody}><small>{property.locations?.name??"Kullu–Manali"}</small><h3>{property.title}</h3>
-      <div className={styles.cardMeta}>{property.room_configuration?.replaceAll("_"," ")??(property.bedrooms!==null?property.bedrooms+" bed":null)}{property.bathrooms!==null?" · "+property.bathrooms+" bath":""}</div>
-      <div className={styles.cardPrice}><b>{money(property.rent_amount)}</b><span>/ {property.rent_period}</span><i>↗</i></div>
-    </div>
-  </Link>;
-}
-export default async function HomeExperience(){
-  const [featured,recent]=await Promise.all([getProperties(true),getProperties(false)]);
-  const auth=await createClient();const {data}=auth?await auth.auth.getClaims():{data:null};const signedIn=Boolean(data?.claims);
-  const picks=featured.length?featured:recent.slice(0,6);
-  const hero=picks[0];const heroImage=hero?photoFor(hero):null;
-  return <main className={styles.page}>
-    <PublicHeader subtitle="FIND YOUR PLACE · RENT A RIDE"/>
-    <section className={styles.hero}>
-      <div className={styles.heroCopy}>
-        <div className={styles.kicker}><i/> THE KULLU–MANALI COLLECTION</div>
-        <h1>Find a place<br/>to call <em>your own.</em></h1>
-        <p>Thoughtfully listed rooms, homes and stays across the valley.</p>
-        <form className={styles.search} action="/search" method="get">
-          <label><small>WHERE</small><input name="location" placeholder="Manali, Kullu, Bhuntar..."/></label>
-          <label><small>PROPERTY</small><select name="type" defaultValue="any"><option value="any">Any property</option><option value="room">Rooms</option><option value="flat">Flats</option><option value="house">Houses</option><option value="pg">PG</option><option value="sharing">Shared stays</option></select></label>
-          <button type="submit">Explore homes <b>↗</b></button>
-        </form>
-        <div className={styles.heroFoot}><span/> VERIFIED LISTINGS <i/> LOCAL DISCOVERY <i/> MADE FOR INDIA</div>
-      </div>
-      <div className={styles.heroVisual}>
-        {heroImage?<div className={styles.heroPhoto} style={{backgroundImage:"linear-gradient(180deg,#10271a00 45%,#10271a99),url("+JSON.stringify(heroImage)+")"}}/>:<div className={styles.heroPhotoFallback}><span>ANAIRA HOMES</span><b>Your next chapter<br/>starts in the valley.</b></div>}
-        <div className={styles.heroPhotoFrame}/>
-        <div className={styles.heroCaption}><small>FEATURED HOME · KULLU–MANALI</small><b>{hero?.title??"Find your place in the valley"}</b>{hero&&<span>{hero.locations?.name??"Himachal Pradesh"} · {money(hero.rent_amount)} / {hero.rent_period}</span>}</div>
-        <div className={styles.heroSeal}>A<span>H</span></div>
-      </div>
-    </section>
-    <section className={styles.featured} id="featured">
-      <div className={styles.sectionHead}><div><small>THE ANAIRA EDIT</small><h2>Homes worth <em>discovering.</em></h2></div><Link href="/search">View all homes ↗</Link></div>
-      {picks.length?<div className={styles.slider}>{picks.map((p,i)=><PropertyCard key={p.id} property={p} index={i}/>)}</div>:<div className={styles.empty}><span>⌂</span><div><b>New homes are on their way.</b><p>Verified properties will appear here as they become available.</p></div><Link href="/search">Explore listings ↗</Link></div>}
-      <div className={styles.sliderHint}><span>SWIPE TO EXPLORE</span><i/> <b>01 — {String(Math.max(picks.length,1)).padStart(2,"0")}</b></div>
-    </section>
-    <section className={styles.vehicleSection} aria-label="Vehicle rentals"><div className={styles.vehicleArt}><span className={styles.vehicleOrb}>ANAIRA<br/><b>RIDE</b></span><span className={styles.vehicleGlyph}>⌁</span><small>EXPLORE MORE · TRAVEL FREELY</small></div><div className={styles.vehicleCopy}><div className={styles.vehicleKicker}><i/> A SEPARATE ANAIRA EXPERIENCE</div><h2>Find your ride.<br/><em>Own the journey.</em></h2><p>Rent bikes and scooters for your Kullu–Manali trip. Explore available rides, check rental details and send a booking request.</p><Link href="/vehicles">EXPLORE VEHICLE RENTALS <b>↗</b></Link><small className={styles.vehicleNote}>BIKES · SCOOTERS · LOCAL RIDES</small></div></section>
-    <section className={styles.locations}><div><small>EXPLORE THE VALLEY</small><h2>Find your<br/><em>neighbourhood.</em></h2></div><div className={styles.placeLinks}>{["Manali","Kullu","Bhuntar","Naggar","Kasol"].map((name,i)=><Link href={"/search?location="+name} key={name}><span>0{i+1}</span>{name}<b>↗</b></Link>)}</div></section>
-    <section className={styles.owner}><div><small>FOR OWNERS & DEALERS</small><h2>Have a home to <em>share?</em></h2><p>List your property, manage enquiries and connect with people looking for a place to stay.</p></div><Link href={signedIn?"/owner":"/signup?mode=owner"}>List your property <b>↗</b></Link></section>
-    <footer className={styles.footer}><Link className={styles.brand} href="/"><span className={styles.brandMark}>A</span><span>ANAIRA <b>HOMES</b><small>FIND YOUR PLACE</small></span></Link><span>© {new Date().getFullYear()} ANAIRA HOMES · KULLU–MANALI</span><Link href="/admin/login">Admin ↗</Link></footer>
-
-  </main>;
-}
+type Property={id:string;title:string;slug:string;property_type:string;rent_amount:number|string;rent_period:string;bedrooms:number|null;bathrooms:number|null;is_featured?:boolean;locations:{name:string;slug?:string}|null;property_categories:{name:string}|null;property_media:{storage_path:string;is_cover:boolean;sort_order:number}[]};
+type Vehicle={id:string;title:string;slug:string;brand:string;model:string;fuel_type:string;rent_day:number|string;locations:{name:string}|null;vehicle_categories:{name:string}|null;vehicle_media:{storage_path:string;is_cover:boolean;sort_order:number}[]};
+const money=(v:number|string)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v));
+const root=()=>process.env.NEXT_PUBLIC_SUPABASE_URL??"";
+function propertyPhoto(p:Property){const m=[...(p.property_media??[])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order)[0];return m&&root()?root()+"/storage/v1/object/public/property-media/"+m.storage_path.split("/").map(encodeURIComponent).join("/"):null}
+function vehiclePhoto(v:Vehicle){const m=[...(v.vehicle_media??[])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order)[0];return m&&root()?root()+"/storage/v1/object/public/vehicle-media/"+m.storage_path.split("/").map(encodeURIComponent).join("/"):null}
+const categories=[{name:"All Rentals",sub:"Homes & rides",icon:"⌂",href:"/search"},{name:"Homes & Apartments",sub:"Rooms · Flats",icon:"⌂",href:"/search?type=flat"},{name:"Cottages & Villas",sub:"Private stays",icon:"⌂",href:"/search?type=house"},{name:"Camps & Glamping",sub:"Outdoor stays",icon:"△",href:"/search?type=camp"},{name:"Guest Houses & Homestays",sub:"Local hospitality",icon:"▤",href:"/search?type=guest_house"},{name:"Bike Rental",sub:"Motorcycles",icon:"♧",href:"/vehicles?category=motorcycles"},{name:"Scooty Rental",sub:"Two-wheelers",icon:"♧",href:"/vehicles?category=scooters"}];
+async function loadData(){const db=await createClient();if(!db)return {properties:[] as Property[],vehicles:[] as Vehicle[]};const [p,v]=await Promise.all([db.from("properties").select("id,title,slug,property_type,rent_amount,rent_period,bedrooms,bathrooms,is_featured,locations(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)").eq("listing_status","published").eq("verification_status","verified").eq("availability_status","available").order("is_featured",{ascending:false}).order("published_at",{ascending:false}).limit(8),db.from("vehicle_public_listings").select("id,title,slug,brand,model,fuel_type,rent_day,locations(name),vehicle_categories(name),vehicle_media(storage_path,is_cover,sort_order)").order("published_at",{ascending:false}).limit(8)]);return {properties:(p.error?[]:(p.data??[])) as unknown as Property[],vehicles:(v.error?[]:(v.data??[])) as unknown as Vehicle[]}}
+function PropertyCard({p}:{p:Property}){const image=propertyPhoto(p);return <Link href={"/properties/"+p.slug} className={styles.listingCard}><div className={styles.listingImage} style={image?{backgroundImage:"linear-gradient(180deg,transparent 48%,#09221999),url("+JSON.stringify(image)+")"}:undefined}>{!image&&<span className={styles.imageFallback}>ANAIRA HOMES</span>}<span className={styles.verified}>✓ VERIFIED</span></div><div className={styles.listingBody}><small>{p.locations?.name??"Kullu–Manali"}</small><h3>{p.title}</h3><div className={styles.listingMeta}>{p.property_categories?.name??p.property_type}{p.bedrooms!==null?" · "+p.bedrooms+" beds":""}</div><div className={styles.listingPrice}><b>{money(p.rent_amount)}</b><span>/ {p.rent_period}</span><i>↗</i></div></div></Link>}
+function VehicleCard({v}:{v:Vehicle}){const image=vehiclePhoto(v);return <Link href={"/vehicles/"+v.slug} className={styles.listingCard}><div className={styles.vehicleImage} style={image?{backgroundImage:"linear-gradient(180deg,transparent 48%,#09221955),url("+JSON.stringify(image)+")"}:undefined}>{!image&&<span className={styles.imageFallback}>ANAIRA RIDES</span>}</div><div className={styles.listingBody}><small>{v.locations?.name??"Kullu–Manali"}</small><h3>{v.title}</h3><div className={styles.listingMeta}>{v.brand} {v.model} · {v.fuel_type}</div><div className={styles.listingPrice}><b>{money(v.rent_day)}</b><span>/ day</span><i>↗</i></div></div></Link>}
+export default async function HomeExperience(){const {properties,vehicles}=await loadData();return <main className={styles.page}>
+<PublicHeader subtitle="RENT · STAY · RIDE · EXPLORE"/>
+<div className={styles.topStrip}><span>📍 Kullu – Manali | Himachal Pradesh</span><div><Link href="/help">Help & Support</Link><a href="https://wa.me/919816012345" target="_blank" rel="noreferrer">◉ +91 98160 12345</a><span>EN⌄</span></div></div>
+<section className={styles.hero}><div className={styles.heroOverlay}/><div className={styles.heroCopy}><div className={styles.kicker}>PROPERTY & VEHICLE RENTALS</div><h1>Stay · Ride · Explore<br/><em>Kullu – Manali</em></h1><p>Rent Homes, Cottages, Apartments, Bikes & Scooty<br/>all in one place with Anaira Homes.</p></div>
+<div className={styles.searchBox}><div className={styles.searchTabs}><Link href="/search" className={styles.activeTab}><span>⌂</span><b>Property Rental<small>Homes · Cottages · Apartments · Camps</small></b></Link><Link href="/vehicles"><span>♧</span><b>Vehicle Rental<small>Bikes · Scooty · Two-Wheelers</small></b></Link></div><form action="/search" method="get" className={styles.searchForm}><label><span>⌖</span><div><small>City or Area</small><input name="location" placeholder="Kullu, Manali, Kasol..."/></div></label><label><span>▦</span><div><small>Check-in</small><input type="date" name="checkin" aria-label="Check-in"/></div></label><label><span>▦</span><div><small>Check-out</small><input type="date" name="checkout" aria-label="Check-out"/></div></label><label><span>♙</span><div><small>Guests</small><select name="guests" defaultValue="2"><option value="1">1 Guest</option><option value="2">2 Guests</option><option value="3">3 Guests</option><option value="4">4 Guests</option><option value="5">5+ Guests</option></select></div></label><button type="submit">⌕ Search Rentals</button></form></div></section>
+<section className={styles.categories}>{categories.map((c,i)=><Link href={c.href} key={c.name} className={i===0?styles.categoryActive:styles.category}><span>{c.icon}</span><b>{c.name}<small>{c.sub}</small></b></Link>)}</section>
+<section className={styles.ownerBanners}><article className={styles.ownerProperty}><div><span>⌂</span><h2>List Your Property<br/>& Earn More</h2><p>Get bookings, manage stays and grow your rental business with Anaira.</p><Link href="/owner">List Your Property <b>→</b></Link></div></article><article className={styles.ownerVehicle}><div><span>♧</span><h2>List Your Vehicle<br/>& Start Earning</h2><p>List your bike or scooty, get verified and receive booking requests.</p><Link href="/owner/vehicles/new">List Your Vehicle <b>→</b></Link></div></article></section>
+<section className={styles.listingSection}><div className={styles.sectionTitle}><div><span>▤</span><div><h2>Popular Stays in Kullu – Manali</h2><p>Verified stays, cottages and homestays from local hosts.</p></div></div><Link href="/search">View All Stays →</Link></div>{properties.length?<div className={styles.listingGrid}>{properties.slice(0,4).map(p=><PropertyCard key={p.id} p={p}/>)}</div>:<div className={styles.emptyState}><b>New verified stays are on their way.</b><p>Approved, available property listings will appear here automatically.</p><Link href="/owner">List your property →</Link></div>}</section>
+<section className={styles.listingSection}><div className={styles.sectionTitle}><div><span>♧</span><div><h2>Popular Vehicle Rentals</h2><p>Rent bikes and scooty for your Kullu – Manali trip.</p></div></div><Link href="/vehicles">View All Vehicles →</Link></div>{vehicles.length?<div className={styles.listingGrid}>{vehicles.slice(0,4).map(v=><VehicleCard key={v.id} v={v}/>)}</div>:<div className={styles.emptyState}><b>Verified rides are coming soon.</b><p>Vehicles published by approved local partners will appear here.</p><Link href="/owner/vehicles/new">List your vehicle →</Link></div>}</section>
+<section className={styles.why}><h2>Why Choose Anaira Homes?</h2><div className={styles.benefits}>{[{icon:"♢",title:"Verified Listings",desc:"Trusted properties and vehicles."},{icon:"₹",title:"Best Rental Rates",desc:"Affordable & transparent pricing."},{icon:"♧",title:"24×7 Support",desc:"We're always here to help you."},{icon:"▦",title:"Easy Booking",desc:"Quick, secure and hassle-free."},{icon:"☆",title:"Safe & Secure",desc:"Verified owners and secure payments."}].map(x=><article key={x.title}><span>{x.icon}</span><div><b>{x.title}</b><p>{x.desc}</p></div></article>)}</div></section>
+<footer className={styles.footer}><Link href="/">ANAIRA <b>HOMES</b></Link><span>© {new Date().getFullYear()} Anaira Homes · Kullu–Manali</span><Link href="/help">Help & Support</Link></footer>
+</main>}
