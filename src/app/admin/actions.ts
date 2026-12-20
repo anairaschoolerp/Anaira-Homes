@@ -143,3 +143,15 @@ export async function savePublicSiteSettingsAction(fd:FormData){
  for(const path of ["/","/search","/vehicles","/admin/settings"])revalidatePath(path);
  redirect("/admin/settings?updated=site");
 }
+
+export async function createVehicleCategoryAction(fd:FormData){
+ const s=await adminClient(true);
+ const name=String(fd.get("name")??"").trim().slice(0,80);
+ const slug=String(fd.get("slug")??"").trim().toLowerCase().slice(0,80);
+ const vehicleClass=String(fd.get("vehicle_class")??"");
+ if(name.length<2||!/^[a-z0-9-]+$/.test(slug)||!["scooter","motorcycle","electric_scooter","electric_motorcycle"].includes(vehicleClass))redirect("/admin/settings?error=vehicle-category");
+ const {error}=await s.from("vehicle_categories").insert({name,slug,vehicle_class:vehicleClass,is_active:true});
+ if(error)redirect("/admin/settings?error=vehicle-category");
+ revalidatePath("/admin/settings");revalidatePath("/vehicles");revalidatePath("/");
+ redirect("/admin/settings?updated=vehicle-category");
+}
