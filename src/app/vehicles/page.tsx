@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PublicHeader from "@/components/navigation/public-header";
+import {getPublicSiteSettings} from "@/lib/public-site-settings";
 import { createClient } from "@/lib/supabase/server";
 
 type SearchParams = Promise<{ location?: string; category?: string; error?: string }>;
@@ -21,7 +22,8 @@ export default async function VehiclesPage({searchParams}:{searchParams:SearchPa
  const ids=vehicleRows.map(v=>v.id);const {data:mediaRows}=supabase&&ids.length?await supabase.from("vehicle_media").select("vehicle_id,storage_path,is_cover,sort_order").in("vehicle_id",ids):{data:[]};
  const rows=vehicleRows.map(v=>({...v,vehicle_media:(mediaRows??[]).filter(m=>m.vehicle_id===v.id)}));
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL;
- return <main className="search-page vehicles-page"><PublicHeader subtitle="FIND A PLACE · RENT A RIDE"/>
+ const site=await getPublicSiteSettings();
+ return <main className="search-page vehicles-page"><PublicHeader subtitle="FIND A PLACE · RENT A RIDE" navigation={site.navigation} contactPhone1={site.contact_phone_1} contactPhone2={site.contact_phone_2} locationLabel={site.location_label}/>
  <section className="search-results-intro"><div className="eyebrow dark"><span/> TWO-WHEELER RENTALS</div><h1>Explore more.<br/><em>Ride the valley.</em></h1><p>Find scooters, motorcycles and electric two-wheelers around Kullu–Manali.</p>
  <form className="results-filter" action="/vehicles" method="get"><input name="location" defaultValue={location} placeholder="City or pickup area" aria-label="Location"/><select name="category" defaultValue={category} aria-label="Vehicle category"><option value="all">All two-wheelers</option><option value="scooters">Scooters</option><option value="motorcycles">Motorcycles</option><option value="electric-scooters">Electric scooters</option><option value="electric-motorcycles">Electric motorcycles</option></select><button>Find a ride →</button></form></section>
  <section className="live-search-results">{error&&<div className="auth-alert">{error==="booking-unavailable"?"Those dates are no longer available. Please choose another period.":error==="booking-dates"?"Please enter a valid pickup and return time.":error==="booking-details"?"Please complete all booking details.":"Unable to submit the booking request."}</div>}<div className="search-count">{rows.length} verified vehicles available</div>
