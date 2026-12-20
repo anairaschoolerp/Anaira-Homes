@@ -269,3 +269,5 @@
 .public-notify svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .public-notify i{position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#d83232;border:1.5px solid #fbfaf6}
 @media(max-width:760px){.public-notify{width:30px;height:36px}.public-notify svg{width:21px;height:21px}}
+
+.search-preference-note{display:inline-block!important;margin-top:9px!important;padding:8px 11px;background:#ffffff18;border:1px solid #ffffff35;color:#f0e6cf!important;font-size:10px!important;line-height:1.5}
