@@ -102,3 +102,44 @@ export async function updatePropertyEnquiryAdminAction(fd:FormData){
  revalidatePath("/admin");revalidatePath("/admin/enquiries");revalidatePath("/account");
  redirect("/admin/enquiries?updated=1");
 }
+
+export async function savePublicSiteSettingsAction(fd:FormData){
+ const s=await adminClient(true);
+ const value=(key:string,fallback="")=>String(fd.get(key)??fallback).trim();
+ const phone=(key:string,fallback:string)=>{const raw=value(key,fallback);return raw.replace(/[^0-9+]/g,"").slice(0,16)};
+ const navLabels=["Home","Stays","Vehicles","Explore","How it Works"];
+ const navDefaults=["/","/search","/vehicles","/search","/#why"];
+ const navigation=navLabels.map((label,i)=>({label:value("nav_label_"+i,label).slice(0,40),href:(value("nav_href_"+i,navDefaults[i]).startsWith("/")?value("nav_href_"+i,navDefaults[i]):navDefaults[i]).slice(0,120),enabled:fd.get("nav_enabled_"+i)==="on"}));
+ const settings={
+  brand_name:value("brand_name","ANAIRA HOMES").slice(0,60),
+  subtitle:value("subtitle","RENT · STAY · RIDE · EXPLORE").slice(0,100),
+  location_label:value("location_label","Kullu – Manali | Himachal Pradesh").slice(0,120),
+  contact_phone_1:phone("contact_phone_1","8626815783"),
+  contact_phone_2:phone("contact_phone_2","9736500084"),
+  support_label:value("support_label","Help & Support").slice(0,40),
+  support_whatsapp:phone("support_whatsapp",""),
+  hero_kicker:value("hero_kicker","PROPERTY & VEHICLE RENTALS").slice(0,100),
+  hero_title:value("hero_title","Stay · Ride · Explore").slice(0,100),
+  hero_location:value("hero_location","Kullu – Manali").slice(0,100),
+  hero_description:value("hero_description","Rent Homes, Cottages, Apartments, Bikes & Scooty all in one place with Anaira Homes.").slice(0,300),
+  property_section_title:value("property_section_title","Popular Stays in Kullu – Manali").slice(0,100),
+  property_section_description:value("property_section_description","Verified stays, cottages and homestays from local hosts.").slice(0,200),
+  vehicle_section_title:value("vehicle_section_title","Popular Vehicle Rentals").slice(0,100),
+  vehicle_section_description:value("vehicle_section_description","Rent bikes and scooty for your Kullu – Manali trip.").slice(0,200),
+  why_title:value("why_title","Why Choose Anaira Homes?").slice(0,100),
+  show_property_search:fd.get("show_property_search")==="on",
+  show_vehicle_search:fd.get("show_vehicle_search")==="on",
+  show_categories:fd.get("show_categories")==="on",
+  show_owner_banners:fd.get("show_owner_banners")==="on",
+  show_popular_stays:fd.get("show_popular_stays")==="on",
+  show_popular_vehicles:fd.get("show_popular_vehicles")==="on",
+  show_why_choose_us:fd.get("show_why_choose_us")==="on",
+  show_footer:fd.get("show_footer")==="on",
+  navigation
+ };
+ if(settings.contact_phone_1.length<10||settings.contact_phone_2.length<10)redirect("/admin/settings?error=phone");
+ const {error}=await s.from("site_settings").upsert({setting_key:"public_site",settings,updated_by:String((await s.auth.getClaims()).data?.claims?.sub??""),updated_at:new Date().toISOString()},{onConflict:"setting_key"});
+ if(error)redirect("/admin/settings?error=save");
+ for(const path of ["/","/search","/vehicles","/admin/settings"])revalidatePath(path);
+ redirect("/admin/settings?updated=site");
+}
