@@ -313,3 +313,36 @@
 .public-contact-strip a:hover{color:#fff}
 @media(max-width:600px){.public-contact-strip{padding:6px 3%;font-size:8px;gap:6px;min-height:32px}.public-contact-strip>div{gap:9px}.public-contact-strip a{font-size:8px}}
 @media(max-width:360px){.public-contact-strip{flex-wrap:wrap;justify-content:center}.public-contact-strip>span{width:100%;text-align:center}.public-contact-strip>div{justify-content:center;width:100%}}
+
+
+/* Vehicle rental discovery and detail polish */
+.vehicle-filter-note{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0;color:#47685d;font-size:12px;font-weight:700}
+.vehicle-filter-note span{display:inline-flex;align-items:center;gap:6px}
+.vehicle-filter-note span::first-letter{color:#b58a3b}
+.vehicle-listing-card{overflow:hidden}
+.vehicle-listing-card .live-property-image{min-height:230px;background-color:#e7eee9;background-position:center;background-size:cover}
+.vehicle-listing-card .live-property-body{padding:20px}
+.vehicle-listing-card .live-property-body>strong{display:block;margin-top:12px;color:#173d31;font-size:22px}
+.vehicle-listing-card .live-property-body>strong em{font-size:12px;font-style:normal;font-weight:600;color:#738078}
+.vehicle-card-deposit{font-size:12px!important;color:#718078!important;margin:8px 0!important}
+.vehicle-card-cta{display:inline-flex;margin-top:12px;color:#946d2d;font-size:12px;font-weight:800}
+.vehicle-detail-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:26px 0 18px}
+.vehicle-detail-heading h1{margin:8px 0;font-size:clamp(30px,5vw,48px);color:#173d31}
+.vehicle-detail-heading p{margin:0;color:#66766d}
+.vehicle-detail-heading>a{color:#936e32;font-weight:750;white-space:nowrap}
+.vehicle-detail-gallery .detail-photo{background-position:center;background-size:cover;background-color:#e8eee9}
+.vehicle-detail-gallery .detail-photo:first-child{min-height:330px}
+.vehicle-rate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:14px}
+.vehicle-rate-grid span{display:flex;flex-direction:column;gap:5px;padding:15px;border:1px solid #e2e9e3;border-radius:13px;color:#718078;font-size:12px}
+.vehicle-rate-grid b{font-size:17px;color:#173d31}
+.vehicle-booking-note{margin:14px 0;padding:13px 14px;border-radius:12px;background:#f1f5f1;color:#4d6559;font-size:12px;line-height:1.6}
+.vehicle-delivery-check{display:flex!important;align-items:center;gap:9px}
+.vehicle-delivery-check input{width:auto!important}
+@media(max-width:700px){
+ .vehicle-filter-note{gap:8px 14px;font-size:11px}
+ .vehicle-listing-card .live-property-image{min-height:190px}
+ .vehicle-detail-heading{align-items:flex-start;flex-direction:column}
+ .vehicle-detail-heading>a{white-space:normal}
+ .vehicle-detail-gallery .detail-photo:first-child{min-height:230px}
+ .vehicle-rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
