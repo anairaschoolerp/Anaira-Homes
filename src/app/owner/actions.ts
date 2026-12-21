@@ -102,8 +102,8 @@ export async function recordVehicleInspectionAction(fd:FormData){
 export async function createPropertyUnitAction(fd:FormData){
  const {s}=await signedIn();const propertyId=val(fd,"property_id"),code=val(fd,"unit_code"),name=val(fd,"unit_name"),type=val(fd,"unit_type"),floor=val(fd,"floor_number"),capacity=Number(val(fd,"capacity")||1),rent=val(fd,"rent_amount"),period=val(fd,"rent_period")||"month",deposit=Number(val(fd,"security_deposit")||0),notes=val(fd,"notes");
  if(!propertyId||code.length<1||name.length<2||!["entire_property","independent_flat","studio","room","pg_room","bed"].includes(type)||capacity<1||capacity>100||!["day","week","month","year"].includes(period)||deposit<0||(rent!==""&&(!Number.isFinite(Number(rent))||Number(rent)<0)))redirect("/owner?error=unit-details");
- const {error}=await s.rpc("create_property_unit",{p_property_id:propertyId,p_unit_code:code,p_unit_name:name,p_unit_type:type,p_floor_number:floor===""?null:Number(floor),p_capacity:capacity,p_rent_amount:rent===""?null:Number(rent),p_rent_period:period,p_security_deposit:deposit,p_notes:notes||null});
- if(error)redirect("/owner?error=unit-create");revalidatePath("/owner");revalidatePath("/search");redirect("/owner?unit=created");
+ const {data:newUnit,error}=await s.rpc("create_property_unit",{p_property_id:propertyId,p_unit_code:code,p_unit_name:name,p_unit_type:type,p_floor_number:floor===""?null:Number(floor),p_capacity:capacity,p_rent_amount:rent===""?null:Number(rent),p_rent_period:period,p_security_deposit:deposit,p_notes:notes||null});
+ if(error||!newUnit)redirect("/owner?error=unit-create");const parent=val(fd,"parent_unit_id");if(type==="bed"&&parent){const {error:parentError}=await s.rpc("assign_property_unit_parent",{p_unit_id:newUnit,p_parent_unit_id:parent});if(parentError){await s.from("property_units").update({is_active:false}).eq("id",newUnit);redirect("/owner?error=unit-parent");}}revalidatePath("/owner");revalidatePath("/search");redirect("/owner?unit=created");
 }
 export async function startPropertyUnitRentalAction(fd:FormData){
  const {s}=await signedIn();const id=val(fd,"unit_id"),tenant=val(fd,"tenant_name"),phone=val(fd,"tenant_phone"),start=val(fd,"start_date"),expected=val(fd,"expected_end_date")||null,notes=val(fd,"notes");
@@ -140,6 +140,6 @@ export async function updatePropertyUnitAction(fd:FormData){
   if(rental||booking)redirect("/owner/properties/"+propertyId+"/units?error=unit-occupied");
  }
  const {error}=await s.from("property_units").update({unit_code:code.toUpperCase(),unit_name:name,unit_type:type,capacity,rent_amount:rent===""?null:Number(rent),rent_period:period,security_deposit:deposit,is_active:active,updated_at:new Date().toISOString()}).eq("id",id).eq("property_id",propertyId);
- if(error)redirect("/owner/properties/"+propertyId+"/units?error=unit-update");
+ if(error)redirect("/owner/properties/"+propertyId+"/units?error=unit-update");const parent=val(fd,"parent_unit_id");if(type==="bed"){const {error:parentError}=await s.rpc("assign_property_unit_parent",{p_unit_id:id,p_parent_unit_id:parent||null});if(parentError)redirect("/owner/properties/"+propertyId+"/units?error=unit-parent");}else if(parent){redirect("/owner/properties/"+propertyId+"/units?error=unit-parent");}
  revalidatePath("/owner/properties/"+propertyId+"/units");revalidatePath("/properties/[slug]","page");revalidatePath("/search");redirect("/owner/properties/"+propertyId+"/units?unit=updated");
 }
