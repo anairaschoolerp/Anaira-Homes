@@ -31,3 +31,13 @@ export async function resendConfirmationAction(fd:FormData){
  if(error)redirect("/login?error=resend");
  redirect("/login?message=resent");
 }
+
+export async function requestPropertyUnitBookingAction(fd:FormData){
+ const s=await createClient();if(!s)redirect("/login?error=config");
+ const {data:c}=await s.auth.getClaims();const slug=String(fd.get("slug")??"");if(!c?.claims)redirect("/login?next="+encodeURIComponent("/properties/"+slug));
+ const unitId=String(fd.get("unit_id")??"");const checkIn=String(fd.get("check_in")??"");const checkOut=String(fd.get("check_out")??"");const guests=Number(fd.get("guest_count")||1);const note=String(fd.get("customer_note")??"").trim();
+ if(!unitId||!/^\d{4}-\d{2}-\d{2}$/.test(checkIn)||!/^\d{4}-\d{2}-\d{2}$/.test(checkOut)||checkOut<=checkIn||!Number.isInteger(guests)||guests<1)redirect("/properties/"+slug+"?error=booking");
+ const {error}=await s.rpc("request_property_unit_booking",{p_unit_id:unitId,p_check_in:checkIn,p_check_out:checkOut,p_guest_count:guests,p_customer_note:note||null});
+ if(error)redirect("/properties/"+slug+"?error=booking");
+ revalidatePath("/account");redirect("/account?booking=requested");
+}
