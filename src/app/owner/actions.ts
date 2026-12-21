@@ -117,3 +117,17 @@ export async function finishPropertyUnitRentalAction(fd:FormData){
  const {error}=await s.rpc("finish_property_unit_rental",{p_unit_id:id,p_actual_end_date:end,p_next_availability:next,p_notes:notes||null});
  if(error)redirect("/owner?error=unit-checkout");revalidatePath("/owner");revalidatePath("/search");redirect("/owner?rental=finished");
 }
+
+export async function reviewPropertyUnitBookingAction(fd:FormData){
+ const {s}=await signedIn();const id=val(fd,"booking_id"),decision=val(fd,"decision"),note=val(fd,"owner_note");
+ if(!id||!["confirm","reject"].includes(decision))redirect("/owner/unit-bookings?error=decision");
+ const {error}=await s.rpc("review_property_unit_booking",{p_booking_id:id,p_decision:decision,p_owner_note:note||null});
+ if(error)redirect("/owner/unit-bookings?error=update");
+ revalidatePath("/owner/unit-bookings");revalidatePath("/account");revalidatePath("/search");redirect("/owner/unit-bookings?updated=1");
+}
+export async function cancelPropertyUnitBookingAction(fd:FormData){
+ const s=await createClient();if(!s)redirect("/login");const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/login");
+ const id=val(fd,"booking_id");const {error}=await s.rpc("cancel_property_unit_booking",{p_booking_id:id});
+ if(error)redirect("/account?error=booking-cancel");
+ revalidatePath("/account");revalidatePath("/owner/unit-bookings");redirect("/account?booking=cancelled");
+}
