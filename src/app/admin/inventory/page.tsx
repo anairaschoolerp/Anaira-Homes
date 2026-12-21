@@ -17,7 +17,7 @@ export default async function AdminInventory() {
     s.from("properties").select("id,title,slug,availability_status,listing_status,verification_status,owner_businesses(business_name)").order("created_at", { ascending: false }).limit(250),
     s.from("property_units").select("id,property_id,unit_code,unit_name,unit_type,capacity,availability_status,is_active").order("created_at", { ascending: false }).limit(500),
     s.from("property_rental_periods").select("id,property_id,unit_id,tenant_name,tenant_phone,start_date,expected_end_date,actual_end_date,status").order("start_date", { ascending: false }).limit(500),
-    s.from("property_unit_bookings").select("id,property_id,unit_id,check_in,check_out,guest_count,total_amount,status,created_at,properties(title),property_units(unit_code,unit_name)").order("created_at", { ascending: false }).limit(500)
+    s.from("property_unit_bookings").select("id,property_id,unit_id,check_in,check_out,guest_count,total_amount,status,payment_status,created_at,properties(title),property_units(unit_code,unit_name)").order("created_at", { ascending: false }).limit(500)
   ]);
   const propertyRows = properties ?? [];
   const unitRows = units ?? [];
