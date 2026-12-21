@@ -100,22 +100,22 @@ export async function recordVehicleInspectionAction(fd:FormData){
 
 
 export async function createPropertyUnitAction(fd:FormData){
- const {s}=await signedIn();const propertyId=val(fd,"property_id"),code=val(fd,"unit_code"),name=val(fd,"unit_name"),type=val(fd,"unit_type"),floor=val(fd,"floor_number"),capacity=Number(val(fd,"capacity")||1),rent=val(fd,"rent_amount"),period=val(fd,"rent_period")||"month",deposit=Number(val(fd,"security_deposit")||0),notes=val(fd,"notes");
+ const {s}=await signedIn();const back=val(fd,"return_path");const destination=back.startsWith("/owner/properties/")?back:"/owner";const propertyId=val(fd,"property_id"),code=val(fd,"unit_code"),name=val(fd,"unit_name"),type=val(fd,"unit_type"),floor=val(fd,"floor_number"),capacity=Number(val(fd,"capacity")||1),rent=val(fd,"rent_amount"),period=val(fd,"rent_period")||"month",deposit=Number(val(fd,"security_deposit")||0),notes=val(fd,"notes");
  if(!propertyId||code.length<1||name.length<2||!["entire_property","independent_flat","studio","room","pg_room","bed"].includes(type)||capacity<1||capacity>100||!["day","week","month","year"].includes(period)||deposit<0||(rent!==""&&(!Number.isFinite(Number(rent))||Number(rent)<0)))redirect("/owner?error=unit-details");
  const {data:newUnit,error}=await s.rpc("create_property_unit",{p_property_id:propertyId,p_unit_code:code,p_unit_name:name,p_unit_type:type,p_floor_number:floor===""?null:Number(floor),p_capacity:capacity,p_rent_amount:rent===""?null:Number(rent),p_rent_period:period,p_security_deposit:deposit,p_notes:notes||null});
- if(error||!newUnit)redirect("/owner?error=unit-create");const parent=val(fd,"parent_unit_id");if(type==="bed"&&parent){const {error:parentError}=await s.rpc("assign_property_unit_parent",{p_unit_id:newUnit,p_parent_unit_id:parent});if(parentError){await s.from("property_units").update({is_active:false}).eq("id",newUnit);redirect("/owner?error=unit-parent");}}revalidatePath("/owner");revalidatePath("/search");redirect("/owner?unit=created");
+ if(error||!newUnit)redirect("/owner?error=unit-create");const parent=val(fd,"parent_unit_id");if(type==="bed"&&parent){const {error:parentError}=await s.rpc("assign_property_unit_parent",{p_unit_id:newUnit,p_parent_unit_id:parent});if(parentError){await s.from("property_units").update({is_active:false}).eq("id",newUnit);redirect("/owner?error=unit-parent");}}revalidatePath("/owner");revalidatePath(destination);revalidatePath("/search");redirect(destination+"?unit=created");
 }
 export async function startPropertyUnitRentalAction(fd:FormData){
- const {s}=await signedIn();const id=val(fd,"unit_id"),tenant=val(fd,"tenant_name"),phone=val(fd,"tenant_phone"),start=val(fd,"start_date"),expected=val(fd,"expected_end_date")||null,notes=val(fd,"notes");
+ const {s}=await signedIn();const back=val(fd,"return_path");const destination=back.startsWith("/owner/properties/")?back:"/owner";const id=val(fd,"unit_id"),tenant=val(fd,"tenant_name"),phone=val(fd,"tenant_phone"),start=val(fd,"start_date"),expected=val(fd,"expected_end_date")||null,notes=val(fd,"notes");
  if(!id||tenant.length<2||!/^\d{4}-\d{2}-\d{2}$/.test(start)||(expected&&expected<start))redirect("/owner?error=unit-rental-details");
  const {error}=await s.rpc("start_property_unit_rental",{p_unit_id:id,p_tenant_name:tenant,p_tenant_phone:phone||null,p_start_date:start,p_expected_end_date:expected,p_notes:notes||null});
- if(error)redirect("/owner?error=unit-rental-start");revalidatePath("/owner");revalidatePath("/search");redirect("/owner?rental=started");
+ if(error)redirect(destination+"?error=unit-rental-start");revalidatePath("/owner");revalidatePath(destination);revalidatePath("/search");redirect(destination+"?rental=started");
 }
 export async function finishPropertyUnitRentalAction(fd:FormData){
- const {s}=await signedIn();const id=val(fd,"unit_id"),end=val(fd,"actual_end_date"),next=val(fd,"next_availability"),notes=val(fd,"notes");
+ const {s}=await signedIn();const back=val(fd,"return_path");const destination=back.startsWith("/owner/properties/")?back:"/owner";const id=val(fd,"unit_id"),end=val(fd,"actual_end_date"),next=val(fd,"next_availability"),notes=val(fd,"notes");
  if(!id||!/^\d{4}-\d{2}-\d{2}$/.test(end)||!["available","unavailable","maintenance"].includes(next))redirect("/owner?error=unit-checkout-details");
  const {error}=await s.rpc("finish_property_unit_rental",{p_unit_id:id,p_actual_end_date:end,p_next_availability:next,p_notes:notes||null});
- if(error)redirect("/owner?error=unit-checkout");revalidatePath("/owner");revalidatePath("/search");redirect("/owner?rental=finished");
+ if(error)redirect(destination+"?error=unit-checkout");revalidatePath("/owner");revalidatePath(destination);revalidatePath("/search");redirect(destination+"?rental=finished");
 }
 
 export async function reviewPropertyUnitBookingAction(fd:FormData){
