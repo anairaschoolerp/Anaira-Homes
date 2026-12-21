@@ -131,3 +131,15 @@ export async function cancelPropertyUnitBookingAction(fd:FormData){
  if(error)redirect("/account?error=booking-cancel");
  revalidatePath("/account");revalidatePath("/owner/unit-bookings");redirect("/account?booking=cancelled");
 }
+
+export async function updatePropertyUnitAction(fd:FormData){
+ const {s}=await signedIn();const id=val(fd,"unit_id"),propertyId=val(fd,"property_id"),code=val(fd,"unit_code"),name=val(fd,"unit_name"),type=val(fd,"unit_type"),capacity=Number(val(fd,"capacity")),rent=val(fd,"rent_amount"),period=val(fd,"rent_period"),deposit=Number(val(fd,"security_deposit")||0),active=val(fd,"is_active")==="on";
+ if(!id||!propertyId||!code||name.length<2||!["entire_property","independent_flat","studio","room","pg_room","bed"].includes(type)||!Number.isInteger(capacity)||capacity<1||capacity>100||!["day","week","month","year"].includes(period)||deposit<0||(rent!==""&&(!Number.isFinite(Number(rent))||Number(rent)<0)))redirect("/owner/properties/"+propertyId+"/units?error=unit-details");
+ if(!active){
+  const [{data:rental},{data:booking}]=await Promise.all([s.from("property_rental_periods").select("id").eq("unit_id",id).eq("status","active").maybeSingle(),s.from("property_unit_bookings").select("id").eq("unit_id",id).in("status",["pending","confirmed"]).limit(1).maybeSingle()]);
+  if(rental||booking)redirect("/owner/properties/"+propertyId+"/units?error=unit-occupied");
+ }
+ const {error}=await s.from("property_units").update({unit_code:code.toUpperCase(),unit_name:name,unit_type:type,capacity,rent_amount:rent===""?null:Number(rent),rent_period:period,security_deposit:deposit,is_active:active,updated_at:new Date().toISOString()}).eq("id",id).eq("property_id",propertyId);
+ if(error)redirect("/owner/properties/"+propertyId+"/units?error=unit-update");
+ revalidatePath("/owner/properties/"+propertyId+"/units");revalidatePath("/properties/[slug]","page");revalidatePath("/search");redirect("/owner/properties/"+propertyId+"/units?unit=updated");
+}
