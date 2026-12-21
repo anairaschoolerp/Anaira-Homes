@@ -155,3 +155,11 @@ export async function createVehicleCategoryAction(fd:FormData){
  revalidatePath("/admin/settings");revalidatePath("/vehicles");revalidatePath("/");
  redirect("/admin/settings?updated=vehicle-category");
 }
+
+export async function reviewPropertyUnitBookingAdminAction(fd:FormData){
+ const s=await adminClient(true);const id=String(fd.get("booking_id")??"");const decision=String(fd.get("decision")??"");const note=String(fd.get("owner_note")??"").trim().slice(0,1000);
+ if(!id||!["confirm","reject"].includes(decision))redirect("/admin/inventory?error=booking");
+ const {error}=await s.rpc("review_property_unit_booking",{p_booking_id:id,p_decision:decision,p_owner_note:note||null});
+ if(error)redirect("/admin/inventory?error=booking");
+ revalidatePath("/admin/inventory");revalidatePath("/owner/unit-bookings");revalidatePath("/account");revalidatePath("/search");redirect("/admin/inventory?booking=updated");
+}
