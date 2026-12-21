@@ -1,6 +1,102 @@
-import Link from "next/link";import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";import AdminMobileNav from "@/components/admin/AdminMobileNav";
-export const dynamic="force-dynamic";
-export default async function AdminInventory(){const s=await createClient();if(!s)redirect("/admin/login");const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/admin/login");const {data:role}=await s.from("user_roles").select("role").eq("user_id",String(c.claims.sub)).maybeSingle();if(role?.role!=="super_admin")redirect("/admin/login?error=unauthorized");
-const [{data:properties},{data:units},{data:rentals}]=await Promise.all([s.from("properties").select("id,title,slug,availability_status,listing_status,verification_status,owner_businesses(business_name)").order("created_at",{ascending:false}).limit(250),s.from("property_units").select("id,property_id,unit_code,unit_name,unit_type,capacity,availability_status,is_active").order("created_at",{ascending:false}).limit(500),s.from("property_rental_periods").select("id,property_id,unit_id,tenant_name,tenant_phone,start_date,expected_end_date,actual_end_date,status").order("start_date",{ascending:false}).limit(500)]);
-const prop=new Map((properties??[]).map(x=>[x.id,x]));const active=(rentals??[]).filter(x=>x.status==="active");
-return <main className="admin-shell"><aside className="admin-sidebar"><Link href="/admin" className="admin-logo">ANAIRA <b>HOMES</b><small>CONTROL CENTRE</small></Link><Link href="/admin">← Dashboard</Link><Link href="/admin/properties">Property moderation</Link><Link className="admin-nav-active" href="/admin/inventory">Rental inventory</Link><Link href="/admin/owners">Owner verification</Link><Link href="/admin/settings">Website settings</Link></aside><section className="admin-main"><header className="admin-top"><div><small>MARKETPLACE / OPERATIONS</small><h1>Hybrid rental inventory</h1></div><Link href="/admin">← Dashboard</Link></header><div className="admin-stat-grid">{[["Properties",properties?.length??0],["Units / beds",units?.length??0],["Active rentals",active.length],["Available units",units?.filter(x=>x.availability_status==="available"&&x.is_active).length??0],["Maintenance",units?.filter(x=>x.availability_status==="maintenance").length??0]].map(([label,value])=><article className="admin-stat" key={String(label)}><span>{label}</span><strong>{value}</strong></article>)}</div><div className="admin-panel"><h2>Unit inventory</h2><p>Property records remain the parent listings. Each room, flat, PG room or bed is independently tracked.</p>{!units?.length?<p>No separate units have been created yet. Existing property-level listings are preserved.</p>:<div className="admin-record-list">{units.map(u=>{const p=prop.get(u.property_id);const rental=active.find(r=>r.unit_id===u.id);return <article className="admin-record" key={u.id}><div className="admin-record-head"><div><b>{u.unit_code} · {u.unit_name}</b><small>{p?.title??"Property"} · {p?.owner_businesses?.business_name??"Owner"} · {u.unit_type.replaceAll("_"," ")} · Capacity {u.capacity}</small>{rental&&<small>Tenant: {rental.tenant_name} · {rental.tenant_phone??"No phone"} · Since {rental.start_date}</small>}</div><span className="admin-status">{u.availability_status}</span></div><Link href={"/owner/properties/"+u.property_id+"/units"}>Open owner unit record ↗</Link></article>})}</div>}</div><div className="admin-panel"><h2>Recent rental history</h2>{!rentals?.length?<p>No rental records yet.</p>:<div className="admin-record-list">{rentals.slice(0,100).map(r=><article className="admin-record" key={r.id}><div className="admin-record-head"><div><b>{r.tenant_name} · {prop.get(r.property_id)?.title??"Property"}</b><small>{r.unit_id?(units?.find(u=>u.id===r.unit_id)?.unit_code??"Unit"):"Whole property"} · {r.start_date} → {r.actual_end_date??r.expected_end_date??"Ongoing"}</small></div><span className="admin-status">{r.status}</span></div></article>)}</div>}</div></section><AdminMobileNav/></main>
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import AdminMobileNav from "@/components/admin/AdminMobileNav";
+export const dynamic = "force-dynamic";
+
+export default async function AdminInventory() {
+  const s = await createClient();
+  if (!s) redirect("/admin/login");
+  const { data: c } = await s.auth.getClaims();
+  if (!c?.claims) redirect("/admin/login");
+  const { data: role } = await s.from("user_roles").select("role").eq("user_id", String(c.claims.sub)).maybeSingle();
+  if (role?.role !== "super_admin") redirect("/admin/login?error=unauthorized");
+
+  const [{ data: properties }, { data: units }, { data: rentals }] = await Promise.all([
+    s.from("properties").select("id,title,slug,availability_status,listing_status,verification_status,owner_businesses(business_name)").order("created_at", { ascending: false }).limit(250),
+    s.from("property_units").select("id,property_id,unit_code,unit_name,unit_type,capacity,availability_status,is_active").order("created_at", { ascending: false }).limit(500),
+    s.from("property_rental_periods").select("id,property_id,unit_id,tenant_name,tenant_phone,start_date,expected_end_date,actual_end_date,status").order("start_date", { ascending: false }).limit(500)
+  ]);
+  const propertyRows = properties ?? [];
+  const unitRows = units ?? [];
+  const rentalRows = rentals ?? [];
+  const propertyMap = new Map(propertyRows.map((p) => [p.id, p]));
+  const active = rentalRows.filter((r) => r.status === "active");
+  const stats = [
+    ["Properties", propertyRows.length],
+    ["Units / beds", unitRows.length],
+    ["Active rentals", active.length],
+    ["Available units", unitRows.filter((u) => u.availability_status === "available" && u.is_active).length],
+    ["Maintenance", unitRows.filter((u) => u.availability_status === "maintenance").length]
+  ];
+
+  return (
+    <main className="admin-shell">
+      <aside className="admin-sidebar">
+        <Link href="/admin" className="admin-logo">ANAIRA <b>HOMES</b><small>CONTROL CENTRE</small></Link>
+        <Link href="/admin">← Dashboard</Link>
+        <Link href="/admin/properties">Property moderation</Link>
+        <Link className="admin-nav-active" href="/admin/inventory">Rental inventory</Link>
+        <Link href="/admin/owners">Owner verification</Link>
+        <Link href="/admin/settings">Website settings</Link>
+      </aside>
+      <section className="admin-main">
+        <header className="admin-top">
+          <div><small>MARKETPLACE / OPERATIONS</small><h1>Hybrid rental inventory</h1></div>
+          <Link href="/admin">← Dashboard</Link>
+        </header>
+        <div className="admin-stat-grid">
+          {stats.map(([label, value]) => <article className="admin-stat" key={label}><span>{label}</span><strong>{value}</strong></article>)}
+        </div>
+        <div className="admin-panel">
+          <h2>Unit inventory</h2>
+          <p>Property records remain the parent listings. Each room, flat, PG room or bed is independently tracked.</p>
+          {unitRows.length === 0 ? <p>No separate units have been created yet. Existing property-level listings are preserved.</p> : (
+            <div className="admin-record-list">
+              {unitRows.map((unit) => {
+                const property = propertyMap.get(unit.property_id);
+                const rental = active.find((item) => item.unit_id === unit.id);
+                return (
+                  <article className="admin-record" key={unit.id}>
+                    <div className="admin-record-head">
+                      <div>
+                        <b>{unit.unit_code} · {unit.unit_name}</b>
+                        <small>{property?.title ?? "Property"} · {unit.unit_type.replaceAll("_", " ")} · Capacity {unit.capacity}</small>
+                        {rental ? <small>Tenant: {rental.tenant_name} · {rental.tenant_phone ?? "No phone"} · Since {rental.start_date}</small> : null}
+                      </div>
+                      <span className="admin-status">{unit.availability_status}</span>
+                    </div>
+                    <Link href={"/owner/properties/" + unit.property_id + "/units"}>Open unit record ↗</Link>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <div className="admin-panel">
+          <h2>Recent rental history</h2>
+          {rentalRows.length === 0 ? <p>No rental records yet.</p> : (
+            <div className="admin-record-list">
+              {rentalRows.slice(0, 100).map((rental) => {
+                const property = propertyMap.get(rental.property_id);
+                const unit = unitRows.find((item) => item.id === rental.unit_id);
+                return (
+                  <article className="admin-record" key={rental.id}>
+                    <div className="admin-record-head">
+                      <div>
+                        <b>{rental.tenant_name} · {property?.title ?? "Property"}</b>
+                        <small>{unit?.unit_code ?? "Whole property"} · {rental.start_date} → {rental.actual_end_date ?? rental.expected_end_date ?? "Ongoing"}</small>
+                      </div>
+                      <span className="admin-status">{rental.status}</span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+      <AdminMobileNav />
+    </main>
+  );
+}
