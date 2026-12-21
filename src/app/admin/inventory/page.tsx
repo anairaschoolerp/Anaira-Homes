@@ -12,14 +12,17 @@ export default async function AdminInventory() {
   const { data: role } = await s.from("user_roles").select("role").eq("user_id", String(c.claims.sub)).maybeSingle();
   if (role?.role !== "super_admin") redirect("/admin/login?error=unauthorized");
 
-  const [{ data: properties }, { data: units }, { data: rentals }] = await Promise.all([
+  const [{ data: properties }, { data: units }, { data: rentals }, { data: bookings }] = await Promise.all([
     s.from("properties").select("id,title,slug,availability_status,listing_status,verification_status,owner_businesses(business_name)").order("created_at", { ascending: false }).limit(250),
     s.from("property_units").select("id,property_id,unit_code,unit_name,unit_type,capacity,availability_status,is_active").order("created_at", { ascending: false }).limit(500),
-    s.from("property_rental_periods").select("id,property_id,unit_id,tenant_name,tenant_phone,start_date,expected_end_date,actual_end_date,status").order("start_date", { ascending: false }).limit(500)
+    s.from("property_rental_periods").select("id,property_id,unit_id,tenant_name,tenant_phone,start_date,expected_end_date,actual_end_date,status").order("start_date", { ascending: false }).limit(500),
+    s.from("property_unit_bookings").select("id,property_id,unit_id,check_in,check_out,guest_count,total_amount,status,created_at,properties(title),property_units(unit_code,unit_name)").order("created_at", { ascending: false }).limit(500)
   ]);
   const propertyRows = properties ?? [];
   const unitRows = units ?? [];
   const rentalRows = rentals ?? [];
+  const bookingRows = bookings ?? [];
+  const pendingBookings = bookingRows.filter((b) => b.status === "pending");
   const propertyMap = new Map(propertyRows.map((p) => [p.id, p]));
   const active = rentalRows.filter((r) => r.status === "active");
   const stats = [
@@ -27,7 +30,8 @@ export default async function AdminInventory() {
     ["Units / beds", unitRows.length],
     ["Active rentals", active.length],
     ["Available units", unitRows.filter((u) => u.availability_status === "available" && u.is_active).length],
-    ["Maintenance", unitRows.filter((u) => u.availability_status === "maintenance").length]
+    ["Maintenance", unitRows.filter((u) => u.availability_status === "maintenance").length],
+    ["Pending date bookings", pendingBookings.length]
   ];
 
   return (
@@ -72,6 +76,10 @@ export default async function AdminInventory() {
               })}
             </div>
           )}
+        </div>
+        <div className="admin-panel">
+          <h2>Date-based unit booking requests</h2>
+          {bookingRows.length === 0 ? <p>No date-based unit bookings yet.</p> : <div className="admin-record-list">{bookingRows.slice(0,100).map((booking) => <article className="admin-record" key={booking.id}><div className="admin-record-head"><div><b>{booking.properties?.title ?? "Property"} · {booking.property_units?.unit_code ?? "Unit"} / {booking.property_units?.unit_name ?? ""}</b><small>{booking.check_in} → {booking.check_out} · {booking.guest_count} guest(s) · ₹{Number(booking.total_amount).toLocaleString("en-IN")}</small></div><span className="admin-status">{booking.status}</span></div></article>)}</div>}
         </div>
         <div className="admin-panel">
           <h2>Recent rental history</h2>
