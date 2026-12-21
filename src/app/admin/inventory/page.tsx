@@ -53,6 +53,7 @@ export default async function AdminInventory() {
         <div className="admin-stat-grid">
           {stats.map(([label, value]) => <article className="admin-stat" key={label}><span>{label}</span><strong>{value}</strong></article>)}
         </div>
+        <div className="admin-panel"><h2>Manage property units</h2><p>Select a parent property to configure its rooms, flats and beds.</p>{propertyRows.length===0?<p>No properties have been added yet.</p>:<div className="admin-record-list">{propertyRows.map((property)=><article className="admin-record" key={property.id}><div className="admin-record-head"><div><b>{property.title}</b><small>{property.listing_status} · {property.verification_status} · {property.availability_status}</small></div><Link href={"/owner/properties/"+property.id+"/units"}>Manage units / beds ↗</Link></div></article>)}</div>}</div>
         <div className="admin-panel">
           <h2>Unit inventory</h2>
           <p>Property records remain the parent listings. Each room, flat, PG room or bed is independently tracked.</p>
