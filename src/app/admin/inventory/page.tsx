@@ -71,7 +71,7 @@ export default async function AdminInventory() {
                       </div>
                       <span className="admin-status">{unit.availability_status}</span>
                     </div>
-                    <small>Owner-managed inventory · Super Admin monitoring</small>
+                    <Link href={"/owner/properties/"+unit.property_id+"/units"}>Manage unit inventory ↗</Link>
                   </article>
                 );
               })}
