@@ -269,7 +269,9 @@ export async function markCommissionPaidAction(fd:FormData){
  const reference=String(fd.get("payment_reference")??"").trim().slice(0,120);
  const notes=String(fd.get("notes")??"").trim().slice(0,1000);
  if(!id)redirect("/admin/commissions?error=payment");
- const {error}=await s.rpc("admin_mark_commission_paid",{p_ledger_id:id,p_payment_reference:reference||null,p_notes:notes||null});
- if(error)redirect("/admin/commissions?error=payment");
+ const {data:entry,error}=await s.from("marketplace_commission_ledger").update({status:"paid",payment_reference:reference||null,notes:notes||null,paid_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id).eq("status","due").select("id").maybeSingle();
+ if(error||!entry)redirect("/admin/commissions?error=payment");
+ const uid=String((await s.auth.getClaims()).data?.claims?.sub??"");
+ await s.from("admin_audit_logs").insert({actor_user_id:uid,action:"commission.mark_paid",entity_type:"commission_ledger",entity_id:id,details:{payment_reference:reference||null}});
  revalidatePath("/admin/commissions");redirect("/admin/commissions?updated=paid");
 }
