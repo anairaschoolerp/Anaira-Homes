@@ -10,7 +10,7 @@ export async function createLocationAction(fd:FormData){const s=await adminClien
 export async function createCategoryAction(fd:FormData){const s=await adminClient();const name=String(fd.get("name")??"").trim();const slug=String(fd.get("slug")??"").trim().toLowerCase();const description=String(fd.get("description")??"").trim()||null;const {error}=await s.rpc("admin_save_category",{p_name:name,p_slug:slug,p_description:description});if(error)redirect("/admin/settings?error=category");revalidatePath("/admin/settings");redirect("/admin/settings?updated=1");}
 
 export async function createAdminPropertyAction(fd:FormData){
- const s=await adminClient(true);
+ const s=await adminClient(false);
  const value=(key:string)=>String(fd.get(key)??"").trim();
  const ownerBusinessId=value("owner_business_id")||null;
  const title=value("title");
@@ -21,7 +21,7 @@ export async function createAdminPropertyAction(fd:FormData){
  const rentPeriod=value("rent_period")||"month";
  const listingChoice=value("listing_status");
  const images=fd.getAll("images").filter((file):file is File=>file instanceof File&&file.size>0);
- if(title.length<8||title.length>140||!["room","flat","house","pg","sharing"].includes(type)||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["day","week","month","year"].includes(rentPeriod)||!["draft","pending_review","published"].includes(listingChoice)||images.length>8) redirect("/admin/properties/new?error=details");
+ if(title.length<8||title.length>140||!["room","flat","house","pg","sharing","shop","showroom","office","warehouse","restaurant","commercial_building"].includes(type)||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["day","week","month","year"].includes(rentPeriod)||!["draft","pending_review","published"].includes(listingChoice)||images.length>8) redirect("/admin/properties/new?error=details");
  if(images.some(file=>!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024)) redirect("/admin/properties/new?error=images");
  const [{data:business},{data:category},{data:location}]=await Promise.all([
   ownerBusinessId ? s.from("owner_businesses").select("id,owner_user_id,verification_status").eq("id",ownerBusinessId).maybeSingle() : Promise.resolve({data:null}),
@@ -91,7 +91,7 @@ export async function reviewVehicleDamageAction(fd:FormData){
 }
 
 export async function updatePropertyEnquiryAdminAction(fd:FormData){
- const s=await adminClient(true);
+ const s=await adminClient(false);
  const id=String(fd.get("id")??"");
  const status=String(fd.get("status")??"");
  const note=String(fd.get("owner_note")??"").trim().slice(0,2000)||null;
@@ -157,7 +157,7 @@ export async function createVehicleCategoryAction(fd:FormData){
 }
 
 export async function reviewPropertyUnitBookingAdminAction(fd:FormData){
- const s=await adminClient(true);const id=String(fd.get("booking_id")??"");const decision=String(fd.get("decision")??"");const note=String(fd.get("owner_note")??"").trim().slice(0,1000);
+ const s=await adminClient(false);const id=String(fd.get("booking_id")??"");const decision=String(fd.get("decision")??"");const note=String(fd.get("owner_note")??"").trim().slice(0,1000);
  if(!id||!["confirm","reject"].includes(decision))redirect("/admin/inventory?error=booking");
  const {error}=await s.rpc("review_property_unit_booking",{p_booking_id:id,p_decision:decision,p_owner_note:note||null});
  if(error)redirect("/admin/inventory?error=booking");
