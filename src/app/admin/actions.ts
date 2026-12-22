@@ -245,3 +245,31 @@ export async function createAdminAccountAction(fd:FormData){
  await s.from("admin_audit_logs").insert({actor_user_id:String((await s.auth.getClaims()).data?.claims?.sub??""),action:"admin.account_created",entity_type:"user",entity_id:data.user.id,details:{email,full_name:fullName,role:"admin"}});
  revalidatePath("/admin/users");revalidatePath("/admin");redirect("/admin/users?created=1");
 }
+
+export async function saveCommissionSettingAction(fd:FormData){
+ const s=await adminClient(true);
+ const bookingType=String(fd.get("booking_type")??"");
+ const commissionType=String(fd.get("commission_type")??"");
+ const rawValue=String(fd.get("commission_value")??"");
+ const ownerBusinessId=String(fd.get("owner_business_id")??"").trim()||null;
+ const value=Number(rawValue);
+ if(!["property","vehicle"].includes(bookingType)||!["percentage","fixed"].includes(commissionType)||!Number.isFinite(value)||value<0||(commissionType==="percentage"&&value>100)||value>10000000)redirect("/admin/commissions?error=details");
+ const uid=String((await s.auth.getClaims()).data?.claims?.sub??"");
+ const {error}=await s.from("marketplace_commission_settings").upsert({
+  booking_type:bookingType,owner_business_id:ownerBusinessId,commission_type:commissionType,
+  commission_value:value,is_active:fd.get("is_active")==="on",effective_from:new Date().toISOString(),
+  updated_by:uid,created_by:uid,updated_at:new Date().toISOString()
+ },{onConflict:"booking_type,owner_business_id"});
+ if(error)redirect("/admin/commissions?error=save");
+ await s.from("admin_audit_logs").insert({actor_user_id:uid,action:"commission.setting_saved",entity_type:"commission_setting",details:{booking_type:bookingType,owner_business_id:ownerBusinessId,commission_type:commissionType,commission_value:value,is_active:fd.get("is_active")==="on"}});
+ revalidatePath("/admin/commissions");redirect("/admin/commissions?updated=setting");
+}
+export async function markCommissionPaidAction(fd:FormData){
+ const s=await adminClient(true);const id=String(fd.get("ledger_id")??"");
+ const reference=String(fd.get("payment_reference")??"").trim().slice(0,120);
+ const notes=String(fd.get("notes")??"").trim().slice(0,1000);
+ if(!id)redirect("/admin/commissions?error=payment");
+ const {error}=await s.rpc("admin_mark_commission_paid",{p_ledger_id:id,p_payment_reference:reference||null,p_notes:notes||null});
+ if(error)redirect("/admin/commissions?error=payment");
+ revalidatePath("/admin/commissions");redirect("/admin/commissions?updated=paid");
+}
