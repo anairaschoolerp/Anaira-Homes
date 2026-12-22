@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import {createClient as createSupabaseAdminClient} from "@supabase/supabase-js";
 async function adminClient(superOnly=true){const s=await createClient();if(!s)redirect("/admin/login");const {data}=await s.auth.getClaims();if(!data?.claims)redirect("/admin/login");const uid=String(data.claims.sub);const {data:r}=await s.from("user_roles").select("role").eq("user_id",uid).maybeSingle();if(!r||!(superOnly?r.role==="super_admin":["admin","super_admin"].includes(r.role)))redirect("/admin/login?error=unauthorized");return s;}
 export async function reviewPropertyAction(fd:FormData){const s=await adminClient(false);const id=String(fd.get("id")??"");const listing=String(fd.get("listing_status")??"");const verification=String(fd.get("verification_status")??"");const featured=fd.get("is_featured")==="on";const reason=String(fd.get("reason")??"").slice(0,500);const {error}=await s.rpc("admin_review_property",{p_property_id:id,p_listing_status:listing,p_verification_status:verification,p_is_featured:featured,p_reason:reason||null});if(error)redirect("/admin/properties?error=review");revalidatePath("/");revalidatePath("/search");revalidatePath("/admin/properties");redirect("/admin/properties?updated=1");}
 export async function verifyOwnerAction(fd:FormData){const s=await adminClient(false);const id=String(fd.get("id")??"");const status=String(fd.get("status")??"");const reason=String(fd.get("reason")??"").slice(0,500);const {error}=await s.rpc("admin_verify_owner",{p_business_id:id,p_status:status,p_reason:reason||null});if(error)redirect("/admin/owners?error=verify");revalidatePath("/admin/owners");redirect("/admin/owners?updated=1");}
@@ -225,4 +226,22 @@ export async function createAdminVehicleAction(fd:FormData){
  await s.from("admin_audit_logs").insert({actor_user_id:String((await s.auth.getClaims()).data?.claims?.sub??""),action:"vehicle_created",entity_type:"vehicle",entity_id:vehicle.id,details:{owner_business_id:business.id,listing_status:"pending_review",media_count:mediaPaths.length,documents_uploaded:requiredUploaded}});
  revalidatePath("/admin");revalidatePath("/admin/vehicles");revalidatePath("/vehicles");revalidatePath("/");
  redirect("/admin/vehicles?created=1");
+}
+
+
+export async function createAdminAccountAction(fd:FormData){
+ const s=await adminClient(true);
+ const email=String(fd.get("email")??"").trim().toLowerCase();
+ const password=String(fd.get("password")??"");
+ const fullName=String(fd.get("full_name")??"").trim().slice(0,100);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8||password.length>128||fullName.length<2)redirect("/admin/users?error=create-details");
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!serviceKey)redirect("/admin/users?error=create-config");
+ const admin=createSupabaseAdminClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
+ const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:fullName}});
+ if(error||!data.user)redirect("/admin/users?error=create-user");
+ const {error:roleError}=await s.rpc("admin_set_user_role",{p_user_id:data.user.id,p_role:"admin"});
+ if(roleError){await admin.auth.admin.deleteUser(data.user.id);redirect("/admin/users?error=create-role");}
+ await s.from("admin_audit_logs").insert({actor_user_id:String((await s.auth.getClaims()).data?.claims?.sub??""),action:"admin.account_created",entity_type:"user",entity_id:data.user.id,details:{email,full_name:fullName,role:"admin"}});
+ revalidatePath("/admin/users");revalidatePath("/admin");redirect("/admin/users?created=1");
 }
