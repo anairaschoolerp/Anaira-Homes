@@ -11,7 +11,7 @@ export default async function AdminInventory() {
   const { data: c } = await s.auth.getClaims();
   if (!c?.claims) redirect("/admin/login");
   const { data: role } = await s.from("user_roles").select("role").eq("user_id", String(c.claims.sub)).maybeSingle();
-  if (role?.role !== "super_admin") redirect("/admin/login?error=unauthorized");
+  if (!role || !["admin","super_admin"].includes(role.role)) redirect("/admin/login?error=unauthorized");
 
   const [{ data: properties }, { data: units }, { data: rentals }, { data: bookings }] = await Promise.all([
     s.from("properties").select("id,title,slug,availability_status,listing_status,verification_status,owner_businesses(business_name)").order("created_at", { ascending: false }).limit(250),
