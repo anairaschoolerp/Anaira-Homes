@@ -1,0 +1,4 @@
+create index if not exists marketplace_commission_ledger_customer_user_idx on public.marketplace_commission_ledger(customer_user_id);
+create index if not exists marketplace_commission_ledger_owner_user_idx on public.marketplace_commission_ledger(owner_user_id);
+create index if not exists marketplace_commission_settings_created_by_idx on public.marketplace_commission_settings(created_by);
+create index if not exists marketplace_commission_settings_updated_by_idx on public.marketplace_commission_settings(updated_by);
