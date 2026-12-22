@@ -346,3 +346,6 @@
  .vehicle-detail-gallery .detail-photo:first-child{min-height:230px}
  .vehicle-rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.admin-primary-link{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1rem;border-radius:12px;background:#173f35;color:#fff;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.12);transition:transform .18s ease,background .18s ease}
+.admin-primary-link:hover{background:#245747;transform:translateY(-1px)}
