@@ -11,7 +11,7 @@ export default async function NewAdminProperty({searchParams}:{searchParams:Prom
  const params=await searchParams;const s=await createClient();if(!s)redirect("/admin/login");
  const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/admin/login");
  const {data:r}=await s.from("user_roles").select("role").eq("user_id",String(c.claims.sub)).maybeSingle();
- if(r?.role!=="super_admin")redirect("/admin/login?error=unauthorized");
+ if(!r||!["admin","super_admin"].includes(r.role))redirect("/admin/login?error=unauthorized");
  const [{data:owners},{data:locations},{data:categories}]=await Promise.all([
   s.from("owner_businesses").select("id,business_name,business_type,verification_status,owner_user_id").neq("verification_status","suspended").order("business_name"),
   s.from("locations").select("id,name,level,parent_id").eq("is_active",true).in("level",["state","district","city","locality"]).order("name"),
