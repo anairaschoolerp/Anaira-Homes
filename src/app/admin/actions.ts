@@ -163,3 +163,66 @@ export async function reviewPropertyUnitBookingAdminAction(fd:FormData){
  if(error)redirect("/admin/inventory?error=booking");
  revalidatePath("/admin/inventory");revalidatePath("/owner/unit-bookings");revalidatePath("/account");revalidatePath("/search");redirect("/admin/inventory?booking=updated");
 }
+
+
+export async function createAdminVehicleAction(fd:FormData){
+ const s=await adminClient(false);
+ const v=(key:string)=>String(fd.get(key)??"").trim();
+ const title=v("title"),brand=v("brand"),model=v("model"),categoryId=v("category_id"),locationId=v("location_id"),ownerBusinessId=v("owner_business_id");
+ const rent=Number(v("rent_day")),deposit=Number(v("security_deposit")||0);
+ const fuel=v("fuel_type"),transmission=v("transmission")||null;
+ const images=fd.getAll("images").filter((f):f is File=>f instanceof File&&f.size>0);
+ const docs=[["registration_certificate",fd.get("rc_file"),v("rc_valid_until")],["insurance",fd.get("insurance_file"),v("insurance_valid_until")],["pollution_certificate",fd.get("puc_file"),v("puc_valid_until")],["permit",fd.get("permit_file"),v("permit_valid_until")]] as const;
+ const requiredDocs=docs.slice(0,3);
+ if(title.length<5||title.length>140||!brand||!model||!ownerBusinessId||!categoryId||!locationId||!v("pickup_address")||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["petrol","electric","hybrid"].includes(fuel)||(transmission&&!["automatic","manual"].includes(transmission)))redirect("/admin/vehicles/new?error=details");
+ if(images.length>8||images.some(f=>!["image/jpeg","image/png","image/webp","image/avif"].includes(f.type)||f.size>10*1024*1024))redirect("/admin/vehicles/new?error=files");
+ if(requiredDocs.some(([,f])=>!(f instanceof File)||f.size===0||f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))||docs.slice(3).some(([,f])=>f instanceof File&&f.size>0&&(f.size>10*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(f.type))))redirect("/admin/vehicles/new?error=documents");
+ const today=new Date().toISOString().slice(0,10);
+ if(!v("insurance_valid_until")||v("insurance_valid_until")<today||!v("puc_valid_until")||v("puc_valid_until")<today||(fd.get("permit_file") instanceof File&&(fd.get("permit_file") as File).size>0&&(!v("permit_valid_until")||v("permit_valid_until")<today)))redirect("/admin/vehicles/new?error=expiry");
+ const [{data:business},{data:category},{data:location}]=await Promise.all([
+  s.from("owner_businesses").select("id,owner_user_id,verification_status").eq("id",ownerBusinessId).maybeSingle(),
+  s.from("vehicle_categories").select("id").eq("id",categoryId).eq("is_active",true).maybeSingle(),
+  s.from("locations").select("id").eq("id",locationId).eq("is_active",true).maybeSingle()
+ ]);
+ if(!business||business.verification_status==="suspended"||!category||!location)redirect("/admin/vehicles/new?error=selection");
+ const slug=title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,75)+"-"+crypto.randomUUID().slice(0,8);
+ const {data:vehicle,error}=await s.from("vehicles").insert({
+  owner_business_id:business.id,category_id:category.id,location_id:location.id,title,slug,brand,model,
+  variant:v("variant")||null,manufacture_year:v("manufacture_year")?Number(v("manufacture_year")):null,
+  registration_number:v("registration_number")||null,engine_cc:v("engine_cc")?Number(v("engine_cc")):null,
+  fuel_type:fuel,transmission,colour:v("colour")||null,battery_range_km:v("battery_range_km")?Number(v("battery_range_km")):null,
+  rent_hour:v("rent_hour")?Number(v("rent_hour")):null,rent_six_hours:v("rent_six_hours")?Number(v("rent_six_hours")):null,
+  rent_day:rent,rent_week:v("rent_week")?Number(v("rent_week")):null,rent_month:v("rent_month")?Number(v("rent_month")):null,
+  security_deposit:deposit,included_km_per_day:v("included_km_per_day")?Number(v("included_km_per_day")):null,
+  extra_km_charge:v("extra_km_charge")?Number(v("extra_km_charge")):null,pickup_address:v("pickup_address"),
+  delivery_available:fd.get("delivery_available")==="on",delivery_fee:Number(v("delivery_fee")||0),helmet_count:Number(v("helmet_count")||0),
+  description:v("description")||null,rules:v("rules")||null,listing_status:"pending_review",verification_status:"pending",availability_status:"available"
+ }).select("id").single();
+ if(error||!vehicle)redirect("/admin/vehicles/new?error=save");
+ const mediaPaths:string[]=[];const documentPaths:string[]=[];
+ for(let i=0;i<images.length;i++){
+  const file=images[i],ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1],path="admin/"+vehicle.id+"/"+crypto.randomUUID()+"."+ext;
+  const up=await s.storage.from("vehicle-media").upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error)continue;mediaPaths.push(path);
+  const ins=await s.from("vehicle_media").insert({vehicle_id:vehicle.id,storage_path:path,alt_text:title,is_cover:i===0,sort_order:i});
+  if(ins.error){await s.storage.from("vehicle-media").remove([path]);mediaPaths.pop();}
+ }
+ let requiredUploaded=0;
+ for(const [type,raw,validUntil] of docs){
+  if(!(raw instanceof File)||raw.size===0)continue;
+  const ext=raw.type==="application/pdf"?"pdf":raw.type==="image/jpeg"?"jpg":"png",path="admin/"+vehicle.id+"/"+type+"-"+crypto.randomUUID()+"."+ext;
+  const up=await s.storage.from("vehicle-documents").upload(path,raw,{contentType:raw.type,upsert:false});if(up.error)continue;
+  documentPaths.push(path);
+  const ins=await s.from("vehicle_documents").insert({vehicle_id:vehicle.id,document_type:type,storage_path:path,verification_status:"pending",valid_until:validUntil||null});
+  if(ins.error){await s.storage.from("vehicle-documents").remove([path]);documentPaths.pop();}else if(type!=="permit")requiredUploaded++;
+ }
+ if(requiredUploaded!==3){
+  if(mediaPaths.length)await s.storage.from("vehicle-media").remove(mediaPaths);
+  if(documentPaths.length)await s.storage.from("vehicle-documents").remove(documentPaths);
+  await s.from("vehicles").delete().eq("id",vehicle.id);
+  redirect("/admin/vehicles/new?error=document-upload");
+ }
+ await s.from("admin_audit_logs").insert({actor_user_id:String((await s.auth.getClaims()).data?.claims?.sub??""),action:"vehicle_created",entity_type:"vehicle",entity_id:vehicle.id,details:{owner_business_id:business.id,listing_status:"pending_review",media_count:mediaPaths.length,documents_uploaded:requiredUploaded}});
+ revalidatePath("/admin");revalidatePath("/admin/vehicles");revalidatePath("/vehicles");revalidatePath("/");
+ redirect("/admin/vehicles?created=1");
+}
