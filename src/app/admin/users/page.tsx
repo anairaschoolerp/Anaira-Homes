@@ -4,7 +4,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {changeUserRoleAction,createAdminAccountAction} from "@/app/admin/actions";
 export const dynamic="force-dynamic";
-export default async function UsersPage({searchParams}:{searchParams:Promise<{updated?:string;error?:string}>}){
+export default async function UsersPage({searchParams}:{searchParams:Promise<{updated?:string;created?:string;error?:string}>}){
  const p=await searchParams;const s=await createClient();if(!s)redirect("/admin/login");
  const {data:c}=await s.auth.getClaims();if(!c?.claims)redirect("/admin/login");
  const {data:r}=await s.from("user_roles").select("role").eq("user_id",String(c.claims.sub)).maybeSingle();
