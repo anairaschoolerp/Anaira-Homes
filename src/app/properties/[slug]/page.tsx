@@ -35,7 +35,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   const location=property.locations?.name??"Kullu–Manali";
   const contact=property.contact_whatsapp||property.contact_phone||"";
   let phone=contact.replace(/\D/g,""); if(phone.length===10) phone="91"+phone; if(phone.startsWith("0")&&phone.length===11) phone=phone.slice(1);
-  const propertyUrl="https://manali.vercel.app/properties/"+property.slug;
+  const propertyUrl=(process.env.NEXT_PUBLIC_SITE_URL||"https://anaira-homes-manali.vercel.app").replace(/\\/$/,"")+"/properties/"+property.slug;
   const message=[
     "Hello! I am interested in this property listed on ANAIRA HOMES.",
     "",
@@ -82,7 +82,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
           <section className="lux-location-card"><div><div className="lux-section-kicker">THE NEIGHBOURHOOD</div><h2>Find your place in <em>{location}.</em></h2><p>{property.address_text||location+", Himachal Pradesh"}</p><a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapsQuery)} target="_blank" rel="noreferrer">OPEN LOCATION IN MAPS ↗</a></div><div className="lux-location-mark">⌖</div></section>
           {(property.contact_name||property.contact_phone)&&<p className="lux-contact-note">Listing contact: <b>{property.contact_name||"Property representative"}</b>{property.contact_phone?" · "+property.contact_phone:""}</p>}
         </article>
-        <aside className="lux-booking-card">
+        <aside className="lux-booking-card" id="property-enquiry">
           <div className="lux-section-kicker">PROPERTY ENQUIRY</div><div className="lux-rent-line"><strong>{money(property.rent_amount)}</strong><span>/ {property.rent_period}</span></div>
           <div className="lux-price-divider"/><div className="lux-price-row"><span>Security deposit</span><b>{money(property.security_deposit)}</b></div><div className="lux-price-row"><span>Available from</span><b>{property.available_from||"Please enquire"}</b></div>
           {query.error==="enquiry"&&<p className="auth-alert">Please enter a valid phone number and message (at least 10 characters), then try again.</p>}{query.error==="booking"&&<p className="auth-alert">Those dates are invalid or the unit is no longer available. Please choose other dates.</p>}
