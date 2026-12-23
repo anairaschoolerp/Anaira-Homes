@@ -150,7 +150,7 @@ export async function createVehicleCategoryAction(fd:FormData){
  const name=String(fd.get("name")??"").trim().slice(0,80);
  const slug=String(fd.get("slug")??"").trim().toLowerCase().slice(0,80);
  const vehicleClass=String(fd.get("vehicle_class")??"");
- if(name.length<2||!/^[a-z0-9-]+$/.test(slug)||!["scooter","motorcycle","electric_scooter","electric_motorcycle"].includes(vehicleClass))redirect("/admin/settings?error=vehicle-category");
+ if(name.length<2||!/^[a-z0-9-]+$/.test(slug)||!["scooter","motorcycle"].includes(vehicleClass))redirect("/admin/settings?error=vehicle-category");
  const {error}=await s.from("vehicle_categories").insert({name,slug,vehicle_class:vehicleClass,is_active:true});
  if(error)redirect("/admin/settings?error=vehicle-category");
  revalidatePath("/admin/settings");revalidatePath("/vehicles");revalidatePath("/");
