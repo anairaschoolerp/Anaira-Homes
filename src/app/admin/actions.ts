@@ -46,7 +46,7 @@ export async function createAdminPropertyAction(fd:FormData){
   furnishing_status:value("furnishing_status")||null,amenities,
   room_configuration:value("room_configuration")||null,bathroom_type:value("bathroom_type")||null,
   kitchen_type:value("kitchen_type")||null,floor_number:numberOrNull("floor_number"),
-  total_floors:numberOrNull("total_floors"),area_sqft:numberOrNull("area_sqft"),frontage_ft:numberOrNull("frontage_ft"),power_load_kw:numberOrNull("power_load_kw"),parking_spaces:numberOrNull("parking_spaces"),washroom_count:numberOrNull("washroom_count"),commercial_use:value("commercial_use")||null,
+  total_floors:numberOrNull("total_floors"),area_sqft:numberOrNull("area_sqft"),
   suitable_for:suitableFor,gender_preference:value("gender_preference")||null,
   food_included:fd.get("food_included")==="on",available_from:value("available_from")||null,
   contact_name:value("contact_name")||null,contact_phone:value("contact_phone")||null,contact_whatsapp:value("contact_whatsapp")||null,managed_by_admin:!business,
