@@ -2,7 +2,7 @@ import AdminMobileNav from "@/components/admin/AdminMobileNav";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {createCategoryAction,createLocationAction,savePublicSiteSettingsAction,createVehicleCategoryAction} from "@/app/admin/actions";
+import {createLocationAction,savePublicSiteSettingsAction} from "@/app/admin/actions";
 export const dynamic="force-dynamic";
 const defaults:any={
  brand_name:"ANAIRA HOMES",subtitle:"RENT · STAY · RIDE · EXPLORE",location_label:"Kullu – Manali | Himachal Pradesh",
