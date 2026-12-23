@@ -20,7 +20,8 @@ function money(value: number | string) {
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const location = params.location?.trim() || "";
-  const type = params.type || "any";
+  const requestedType = params.type || "any";
+  const type = ["room", "flat"].includes(requestedType) ? requestedType : "any";
   const checkin = /^\d{4}-\d{2}-\d{2}$/.test(params.checkin ?? "") ? params.checkin! : "";
   const checkout = /^\d{4}-\d{2}-\d{2}$/.test(params.checkout ?? "") ? params.checkout! : "";
   const guests = ["1","2","3","4","5"].includes(params.guests ?? "") ? params.guests! : "";
@@ -42,9 +43,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   return (
     <main className="search-page explore-page">
       <PublicHeader subtitle="PROPERTY DISCOVERY" navigation={site.navigation} contactPhone1={site.contact_phone_1} contactPhone2={site.contact_phone_2} locationLabel={site.location_label}/>
-      <section className="search-results-intro"><div className="eyebrow dark"><span/> PROPERTY DISCOVERY</div><h1>Find your next<br/><em>place to call home.</em></h1><p>{location ? <>Showing available homes around <b>{location}</b>.</> : "Explore verified rental properties in Kullu–Manali."}</p>
+      <section className="search-results-intro"><div className="eyebrow dark"><span/> PROPERTY DISCOVERY</div><h1>Find your next<br/><em>place to call home.</em></h1><p>{location ? <>Showing available homes around <b>{location}</b>.</> : "Explore verified rooms and flats in Kullu–Manali."}</p>
         {(checkin || checkout || guests) && <p className="search-preference-note">Your request: {checkin || "Flexible move-in"}{checkout ? " – " + checkout : ""}{guests ? " · " + (guests === "5" ? "5+ guests" : guests + (guests === "1" ? " guest" : " guests")) : ""}. Final stay availability is confirmed with the property owner.</p>}
-        <form className="results-filter" action="/search" method="get"><input type="hidden" name="checkin" value={checkin}/><input type="hidden" name="checkout" value={checkout}/><input type="hidden" name="guests" value={guests}/><input name="location" aria-label="Location" defaultValue={location} placeholder="City or locality"/><select name="type" aria-label="Property type" defaultValue={type}><option value="any">Any property</option><option value="room">Room</option><option value="flat">Flat / Apartment</option><option value="house">House / Cottage</option><option value="pg">PG</option><option value="sharing">Shared accommodation</option></select><button type="submit">Update search →</button></form>
+        <form className="results-filter" action="/search" method="get"><input type="hidden" name="checkin" value={checkin}/><input type="hidden" name="checkout" value={checkout}/><input type="hidden" name="guests" value={guests}/><input name="location" aria-label="Location" defaultValue={location} placeholder="City or locality"/><select name="type" aria-label="Property type" defaultValue={type}><option value="any">Any property</option><option value="room">Room</option><option value="flat">Flat / Apartment</option></select><button type="submit">Update search →</button></form>
       </section>
       <section className="live-search-results">
         <div className="search-count">{properties.length} verified {properties.length === 1 ? "property" : "properties"} available</div>
