@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const guests = ["1","2","3","4","5"].includes(params.guests ?? "") ? params.guests! : "";
   const supabase = await createClient();
   const dateRequested = Boolean(checkin || checkout);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
   let availabilityIds: string[] | null = null;
   let dateError: string | null = null;
   if (dateRequested) {
@@ -43,7 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     }
   }
   let properties: Property[] = [];
-  let error: { message: string } | null = dateError ? { message: dateError } : null;
+  let error: { message: string } | null = dateError ? { message: dateError } : !supabase ? { message: "Database connection is unavailable." } : null;
   if (supabase && !dateError && !(dateRequested && availabilityIds?.length === 0)) {
     let query = supabase.from("properties")
       .select("id,title,slug,description,property_type,rent_amount,rent_period,bedrooms,bathrooms,locations!inner(name,slug),property_categories(name),property_media(storage_path,is_cover,sort_order)")
