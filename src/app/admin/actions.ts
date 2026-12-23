@@ -8,7 +8,7 @@ export async function reviewPropertyAction(fd:FormData){const s=await adminClien
 export async function verifyOwnerAction(fd:FormData){const s=await adminClient(false);const id=String(fd.get("id")??"");const status=String(fd.get("status")??"");const reason=String(fd.get("reason")??"").slice(0,500);const {error}=await s.rpc("admin_verify_owner",{p_business_id:id,p_status:status,p_reason:reason||null});if(error)redirect("/admin/owners?error=verify");revalidatePath("/admin/owners");redirect("/admin/owners?updated=1");}
 export async function changeUserRoleAction(fd:FormData){const s=await adminClient(true);const id=String(fd.get("id")??"");const role=String(fd.get("role")??"");const {error}=await s.rpc("admin_set_user_role",{p_user_id:id,p_role:role});if(error)redirect("/admin/users?error=role");revalidatePath("/admin/users");redirect("/admin/users?updated=1");}
 export async function createLocationAction(fd:FormData){const s=await adminClient();const name=String(fd.get("name")??"").trim();const slug=String(fd.get("slug")??"").trim().toLowerCase();const level=String(fd.get("level")??"");const parent=String(fd.get("parent_id")??"").trim()||null;const {error}=await s.rpc("admin_save_location",{p_name:name,p_slug:slug,p_level:level,p_parent_id:parent,p_country_code:"IN"});if(error)redirect("/admin/settings?error=location");revalidatePath("/admin/settings");redirect("/admin/settings?updated=1");}
-export async function createCategoryAction(fd:FormData){const s=await adminClient();const name=String(fd.get("name")??"").trim();const slug=String(fd.get("slug")??"").trim().toLowerCase();const description=String(fd.get("description")??"").trim()||null;const {error}=await s.rpc("admin_save_category",{p_name:name,p_slug:slug,p_description:description});if(error)redirect("/admin/settings?error=category");revalidatePath("/admin/settings");redirect("/admin/settings?updated=1");}
+export async function createCategoryAction(fd:FormData){const s=await adminClient();const name=String(fd.get("name")??"").trim();const slug=String(fd.get("slug")??"").trim().toLowerCase();const description=String(fd.get("description")??"").trim()||null;if(!["room","flat"].includes(slug))redirect("/admin/settings?error=category-scope");const {error}=await s.rpc("admin_save_category",{p_name:name,p_slug:slug,p_description:description});if(error)redirect("/admin/settings?error=category");revalidatePath("/admin/settings");redirect("/admin/settings?updated=1");}
 
 export async function createAdminPropertyAction(fd:FormData){
  const s=await adminClient(false);
@@ -22,7 +22,7 @@ export async function createAdminPropertyAction(fd:FormData){
  const rentPeriod=value("rent_period")||"month";
  const listingChoice=value("listing_status");
  const images=fd.getAll("images").filter((file):file is File=>file instanceof File&&file.size>0);
- if(title.length<8||title.length>140||!["room","flat","house","pg","sharing","shop","showroom","office","warehouse","restaurant","commercial_building"].includes(type)||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["day","week","month","year"].includes(rentPeriod)||!["draft","pending_review","published"].includes(listingChoice)||images.length>8) redirect("/admin/properties/new?error=details");
+ if(title.length<8||title.length>140||!["room","flat"].includes(type)||!locationId||!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!["day","week","month","year"].includes(rentPeriod)||!["draft","pending_review","published"].includes(listingChoice)||images.length>8) redirect("/admin/properties/new?error=details");
  if(images.some(file=>!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024)) redirect("/admin/properties/new?error=images");
  const [{data:business},{data:category},{data:location}]=await Promise.all([
   ownerBusinessId ? s.from("owner_businesses").select("id,owner_user_id,verification_status").eq("id",ownerBusinessId).maybeSingle() : Promise.resolve({data:null}),
@@ -46,7 +46,7 @@ export async function createAdminPropertyAction(fd:FormData){
   furnishing_status:value("furnishing_status")||null,amenities,
   room_configuration:value("room_configuration")||null,bathroom_type:value("bathroom_type")||null,
   kitchen_type:value("kitchen_type")||null,floor_number:numberOrNull("floor_number"),
-  total_floors:numberOrNull("total_floors"),area_sqft:numberOrNull("area_sqft"),frontage_ft:numberOrNull("frontage_ft"),power_load_kw:numberOrNull("power_load_kw"),parking_spaces:numberOrNull("parking_spaces"),washroom_count:numberOrNull("washroom_count"),commercial_use:value("commercial_use")||null,
+  total_floors:numberOrNull("total_floors"),area_sqft:numberOrNull("area_sqft"),
   suitable_for:suitableFor,gender_preference:value("gender_preference")||null,
   food_included:fd.get("food_included")==="on",available_from:value("available_from")||null,
   contact_name:value("contact_name")||null,contact_phone:value("contact_phone")||null,contact_whatsapp:value("contact_whatsapp")||null,managed_by_admin:!business,
@@ -122,9 +122,9 @@ export async function savePublicSiteSettingsAction(fd:FormData){
   hero_kicker:value("hero_kicker","PROPERTY & VEHICLE RENTALS").slice(0,100),
   hero_title:value("hero_title","Stay · Ride · Explore").slice(0,100),
   hero_location:value("hero_location","Kullu – Manali").slice(0,100),
-  hero_description:value("hero_description","Rent Homes, Cottages, Apartments, Bikes & Scooty all in one place with Anaira Homes.").slice(0,300),
+  hero_description:value("hero_description","Rent rooms, flats, bikes and scooty in one place with Anaira Homes.").slice(0,300),
   property_section_title:value("property_section_title","Popular Stays in Kullu – Manali").slice(0,100),
-  property_section_description:value("property_section_description","Verified stays, cottages and homestays from local hosts.").slice(0,200),
+  property_section_description:value("property_section_description","Verified rooms and flats from local owners.").slice(0,200),
   vehicle_section_title:value("vehicle_section_title","Popular Vehicle Rentals").slice(0,100),
   vehicle_section_description:value("vehicle_section_description","Rent bikes and scooty for your Kullu – Manali trip.").slice(0,200),
   why_title:value("why_title","Why Choose Anaira Homes?").slice(0,100),
@@ -150,7 +150,7 @@ export async function createVehicleCategoryAction(fd:FormData){
  const name=String(fd.get("name")??"").trim().slice(0,80);
  const slug=String(fd.get("slug")??"").trim().toLowerCase().slice(0,80);
  const vehicleClass=String(fd.get("vehicle_class")??"");
- if(name.length<2||!/^[a-z0-9-]+$/.test(slug)||!["scooter","motorcycle","electric_scooter","electric_motorcycle"].includes(vehicleClass))redirect("/admin/settings?error=vehicle-category");
+ if(name.length<2||!/^[a-z0-9-]+$/.test(slug)||!["scooter","motorcycle"].includes(vehicleClass))redirect("/admin/settings?error=vehicle-category");
  const {error}=await s.from("vehicle_categories").insert({name,slug,vehicle_class:vehicleClass,is_active:true});
  if(error)redirect("/admin/settings?error=vehicle-category");
  revalidatePath("/admin/settings");revalidatePath("/vehicles");revalidatePath("/");
