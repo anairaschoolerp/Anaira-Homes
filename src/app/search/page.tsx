@@ -27,11 +27,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const guests = ["1","2","3","4","5"].includes(params.guests ?? "") ? params.guests! : "";
   const supabase = await createClient();
   const dateRequested = Boolean(checkin || checkout);
-  const today = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
   let availabilityIds: string[] | null = null;
   let dateError: string | null = null;
   if (dateRequested) {
-    if (!checkin || !checkout || checkout <= checkin || checkin < today) {
+    if (!checkin || !checkout || checkout <= checkin) {
       dateError = "Choose a valid future check-in and a later check-out date.";
     } else if (supabase) {
       const { data: availableRows, error: availabilityError } = await supabase.rpc(
